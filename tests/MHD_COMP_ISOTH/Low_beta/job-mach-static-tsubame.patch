@@ -1,0 +1,15 @@
+--- job-mach-tsubame.sh
++++ job-mach-static-tsubame.sh
+@@ -180,9 +180,11 @@
+ 
+ [ -z "${DRYRUN}" ] && . ${GALLOPE}/batch/env-tsubame.sh
+ export OMP_NUM_THREADS=1
++# Use the documented static heap to avoid the dynamic-VMM Unix-socket exchange.
++export NVSHMEM_DISABLE_CUDA_VMM=1
+ EXE=${GALLOPE}/bin/gallope-MHD_COMP_ISOTH
+ BIND=${GALLOPE}/batch/gpu-bind-tsubame.sh
+-MPIRUN="mpirun --bind-to none -x LD_LIBRARY_PATH -x CUDA_VISIBLE_DEVICES --mca coll_hcoll_enable 0"
++MPIRUN="mpirun --bind-to none -x NVSHMEM_DISABLE_CUDA_VMM -x LD_LIBRARY_PATH -x CUDA_VISIBLE_DEVICES --mca coll_hcoll_enable 0"
+ PY=${PYTHON:-python3}
+ LAYOUT=${GALLOPE}/tests/MHD_COMP_ISOTH/gallope_layout.py
+ T_END=$(( $(date +%s) + ${BUDGET:-27} * 60 ))

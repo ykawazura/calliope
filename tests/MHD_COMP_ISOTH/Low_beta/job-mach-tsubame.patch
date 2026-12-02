@@ -1,0 +1,61 @@
+--- job-tsubame.sh
++++ job-mach-tsubame.sh
+@@ -147,8 +147,8 @@
+ case ${RESOURCE} in
+   node_f) GPN=4 ;;
+   node_h) GPN=2 ;;
+-  node_q) GPN=1 ;;
+-  *) echo "job-tsubame.sh: RESOURCE must be node_q, node_h or node_f (one node)" >&2; exit 1 ;;
++  node_q|gpu_1) GPN=1 ;;
++  *) echo "job-tsubame.sh: RESOURCE must be gpu_1, node_q, node_h or node_f (one node)" >&2; exit 1 ;;
+ esac
+ # minutes of H_RT ([[H:]M:]S)
+ BUDGET=${BUDGET:-$(( $(echo ${H_RT} | awk -F: '{s = 0; for (i = 1; i <= NF; i++) s = 60*s + $i; printf "%d", s/60}') - 3 ))}
+@@ -214,7 +214,7 @@
+ make_sub() {
+   local c=$1 tt t1 d1 rest nleft
+   err=
+-  sub="s/^\( *max_wall_time *=\).*/\1 $(awk -v s=$2 'BEGIN{printf "%.4f", (s - 60)/3600}')d0/"
++  sub="s/^\( *max_wall_time *=\).*/\1 $(awk -v s=$2 'BEGIN{v=s-60; if(v>180)v=180; printf "%.8f", v/3600}')d0/"
+   [ -z "$3" ] && return
+   tt=$(sed -n 2p ${c}/restart/time.dat | awk '{print $1}')
+   if [ -n "${tend}" ]; then
+@@ -323,13 +323,33 @@
+ $(tail -3 ${c}/calliope.out.std)"
+ }
+ 
++# Scan-only checkpoint inspection; paths are inside the isolated snapshot.
++mach_inspect() {
++  [ -s "$1/t_end" ] || return 0
++  local scan_rc
++  "${PY}" "${GALLOPE}/../tests/MHD_COMP_ISOTH/Low_beta/monitor_mach.py" "$@"
++  scan_rc=$?
++  if [ ${scan_rc} -ne 0 ] && [ ! -f "$1/execution_stop.json" ]; then
++    "${PY}" - "$1/execution_stop.json" "${scan_rc}" <<'SCAN_FAILURE'
++import json,sys
++from pathlib import Path
++Path(sys.argv[1]).write_text(json.dumps(dict(reason='diagnostic_failure', monitor_exit_code=int(sys.argv[2])))+'\n')
++SCAN_FAILURE
++  fi
++  return ${scan_rc}
++}
+ run_case() {
+-  finish_layout $1
+-  st=$(cat $1/exit_status 2>/dev/null)
++  [ -f "$1/execution_stop.json" ] && { echo "Recorded scan stop: $1"; return; }
++  finish_layout "$1"
++  st=$(cat "$1/exit_status" 2>/dev/null)
+   while [ -z "${st}" ] || [ "${st}" = "incomplete" ]; do
+-    [ $(( T_END - $(date +%s) )) -lt 180 ] && return
+-    run_once $1
+-    st=$(cat $1/exit_status 2>/dev/null)
++    if [ $(( T_END - $(date +%s) )) -lt 180 ]; then
++      [ -s "$1/restart/time.dat" ] && mach_inspect "$1" --wall-budget
++      return
++    fi
++    run_once "$1"
++    st=$(cat "$1/exit_status" 2>/dev/null)
++    mach_inspect "$1" || return
+   done
+ }
+ 
