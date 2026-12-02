@@ -1,0 +1,12 @@
+--- job-tsubame.sh
++++ job-lowbeta-tsubame.sh
+@@ -147,7 +147,8 @@
+   node_f) GPN=4 ;;
+   node_h) GPN=2 ;;
+   node_q) GPN=1 ;;
+-  *) echo "job-tsubame.sh: RESOURCE must be node_q, node_h or node_f (one node)" >&2; exit 1 ;;
++  gpu_1) GPN=1 ;;
++  *) echo "job-tsubame.sh: RESOURCE must be node_q, node_h, node_f or gpu_1 (one node)" >&2; exit 1 ;;
+ esac
+ # minutes of H_RT ([[H:]M:]S)
+ BUDGET=${BUDGET:-$(( $(echo ${H_RT} | awk -F: '{s = 0; for (i = 1; i <= NF; i++) s = 60*s + $i; printf "%d", s/60}') - 3 ))}
