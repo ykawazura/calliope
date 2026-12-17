@@ -1,0 +1,158 @@
+{
+  "budget": {
+    "correction": "last2: corr_M,corr_E; included in N, never added again",
+    "endpoint_energy_columns": [
+      19,
+      20
+    ],
+    "finite_dt_exact_mass_claim": false,
+    "log_columns": {
+      "force_only": 25,
+      "reg_and_force": 27,
+      "regoff": 20,
+      "regon": 22
+    },
+    "pure_alias": "col10-corr_E-eps_reg-work_force",
+    "raw_col10": "eps_N-qW",
+    "split_columns": {
+      "force_only": 27,
+      "reg_and_force": 29,
+      "regoff": 22,
+      "regon": 24
+    }
+  },
+  "classification": "exploratory_implementation_verification",
+  "constraints": [
+    "no clipping",
+    "no density floor",
+    "no global mass renormalization",
+    "no old-source/global monkeypatch",
+    "no retry or resume",
+    "science only guarded compute allocation",
+    "no production adoption"
+  ],
+  "diffusion": {
+    "eta": 0.0,
+    "eta_h": 0.0,
+    "lmd": 0.5,
+    "lmd_h": 16.0,
+    "lmd_h_exp": 4,
+    "nu": 0.0,
+    "nu_h": 0.0
+  },
+  "gates": {
+    "all_native_completions": true,
+    "all_native_invalid_calls": 0,
+    "budget_atol": 1e-11,
+    "budget_endpoint_eps": 128,
+    "budget_rtol": 1e-10,
+    "clock_dt_fraction": 1e-09,
+    "field_atol": 1e-11,
+    "field_rtol": 1e-11,
+    "geometry_atol": 1e-12,
+    "old_default_log_byte_equal": true,
+    "physical_atol": "1e-11*max(abs(M0),abs(E0),1)",
+    "physical_rtol": 1e-11,
+    "semidiscrete_mass_eps": 256,
+    "semidiscrete_scale": "max(abs(M0)/dt_adv,abs(N)+abs(IF),1)",
+    "uniform_correction_exact_zero": true,
+    "zero_coeff_base_columns_byte_equal": true
+  },
+  "grid": {
+    "dim1": 2,
+    "dim_decomp": 2,
+    "dims": [
+      2,
+      2
+    ],
+    "filter_lnD": false,
+    "filter_mag": true,
+    "filter_mom": true,
+    "length": "2*pi",
+    "nproc": 4,
+    "pruned": false,
+    "small": 16,
+    "smooth": 32
+  },
+  "immutable_helpers": {
+    "tests/SRMHD_COMP_ISOTH/stages/check_driven_perf.py": "c6b693cf9358152b00ba9c5255cf402604967fcb0d6e41a77708017d94256209",
+    "tests/SRMHD_COMP_ISOTH/stages/check_reg_stage_stats.py": "d9698955a96c3e6e13cc33974a59e0ba4cc557c5675b08021a82ca0bcbace252",
+    "tests/SRMHD_COMP_ISOTH/stages/check_stop_a6.py": "7765c697a30948974fb45571d5328ee2750d758b80eedbc118c62dc4c4c7eef9",
+    "tests/SRMHD_COMP_ISOTH/stages/gen_driven_perf.py": "001fb339c213a073c69f5d65c833aa385c5506dae8912cdbcd7566a218d8b392",
+    "tests/SRMHD_COMP_ISOTH/stages/gen_ic.py": "7e1d33eaea760d3b7a1156d14b3cbdd007777e807d4dbaa3817211442bf42d19",
+    "tests/SRMHD_COMP_ISOTH/stages/job-tsubame-cpu.sh": "71e500af124a9b467b119afb128f98656c5fef8976253125ac112114d3bde008",
+    "tests/SRMHD_COMP_ISOTH/stages/srmhd_case.py": "93ccc12ea7aac30dcf796c43f77d1bb24ed54d7e89e37e9f36a9f7a1564ba52f",
+    "tests/SRMHD_COMP_ISOTH/stages/srmhd_reg.py": "2f500f8bddfff805c5b85e9698e93e2b87fe1a7250b606f878dded3d58f26f95",
+    "tests/SRMHD_COMP_ISOTH/stages/srmhd_rhs3d.py": "7891fae4f6658bae0ef7a7e6a05a9ef7ce276253b6a8c15efd610f3d3bc37655"
+  },
+  "initial": {
+    "active": "smooth rho times exp(1.2) inside sphere centered (pi+Delta/2,pi,pi), radius3Delta",
+    "magnetic": "B0*(.05*sin(Z),.05*sin(X),1+.05*sin(Y)); B0=sqrt(10*(1+4theta))",
+    "reg_active_before_run_required": true,
+    "rho": "1+.3*cos(4*X)",
+    "uniform": "rho=1,v=(.02,.01,-.01),B=(0,0,B0)",
+    "velocity": ".03*sqrt(2/3)*(sin(Y),sin(Z),sin(X))"
+  },
+  "limitations": [
+    "Normal completion retains native per-stage domain/recovery checks including finalstage0; reg stats calls3n only when reg_on, not a count of all recoveries.",
+    "Forcing-on budget forms are statically documented, not exercised in this phase.",
+    "System dynamic-library closure is not fully fingerprinted."
+  ],
+  "old_binary": {
+    "compiled_source_sha256": "198491a8d174fb8ce3cd48bb003abfc5ad8df3638d145732b0d19c43612f883d",
+    "sha256": "a5673f2d3306611662d007411c636c6895e026e5ef5577495f1188bad64b994c"
+  },
+  "phase": {
+    "N16_mirror": true,
+    "N32_scalar_oracle": false,
+    "candidate_adoption": false,
+    "forcing_runtime_excluded": true,
+    "forcing_schema_contract_only": true,
+    "normal_cases": 21,
+    "rejection_cases": 3,
+    "self_convergence": "reported_only; no accuracy/order/mass-improvement acceptance threshold",
+    "total_cases": 24
+  },
+  "production_adoption": false,
+  "recovery": {
+    "rec_maxit": 100,
+    "rec_tol": 1e-14,
+    "s_abort": 100.0
+  },
+  "reg": {
+    "cfl_reg": 2.0,
+    "reg_C2": 0.5,
+    "reg_on": true,
+    "reg_stage_stats": true
+  },
+  "rejection_contract": "Nonzero exit, matching guard, zero advanced rows; all8 seed restart bytes unchanged. pruned rejection uses init_type=zero, records unused seeded IC, and must reach the split/pruned guard before solve.",
+  "rejections": {
+    "reject_filter": "split_D requires filter_lnD = F",
+    "reject_pruned": "split_D requires pruned = F and filter_lnD = F",
+    "reject_unknown": "density_diffusion_form must be log or split_D"
+  },
+  "root_basename": "calliope_srmhd_density_split_native_20261213",
+  "schema": "srmhd-density-split-native-spec-v1",
+  "sigma0": 10.0,
+  "small": {
+    "dt": 0.000244140625,
+    "steps": [
+      1,
+      8
+    ]
+  },
+  "smooth": {
+    "dt": [
+      0.00390625,
+      0.001953125,
+      0.0009765625
+    ],
+    "steps": [
+      64,
+      128,
+      256
+    ],
+    "t_end": 0.25
+  },
+  "theta": 0.01
+}

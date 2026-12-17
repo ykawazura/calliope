@@ -1,0 +1,5 @@
+{
+  "input_source": "tasks/SRMHD_COMP_ISOTH/strang_accuracy_20261217/cases/coupled_064_0064/calliope.in",
+  "initial_condition": "tasks/SRMHD_COMP_ISOTH/strang_accuracy_20261217/cases/coupled_064_0064/initial_restart",
+  "input_sha256": "82a29fceeb6379fb69c867f51cb31c8a2b2d6972b6f0fd9efb76be0b37b246a0"
+}

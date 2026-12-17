@@ -1,0 +1,1708 @@
+{
+  "E0": 1558.2514408451493,
+  "M0": 248.05021344239853,
+  "OU_sha256": "ac54625227a79834b89358437546c68bdb8952c3586716181020c569af9eaf64",
+  "OU_updates": 53248,
+  "physical_dt": 0.003960252611094006,
+  "results": {
+    "log": {
+      "RJD_active_stages": 61201,
+      "RJD_all_stage_max_nu_ratio": 0.27868223014932236,
+      "RJD_total_stages": 79872,
+      "duration_seconds": 6144.69473803899,
+      "max_abs_mass_drift_over_M0": 0.044432902431578374,
+      "max_abs_recovered_initial_final_error": 1.0913936421275139e-11,
+      "max_dt_over_dt_adv": 0.24203281111610747,
+      "max_dt_over_dt_reg": 0.28022535912907476,
+      "min_half_rho": null,
+      "windows": [
+        {
+          "RJD_energy_over_E0": 0.0,
+          "RJD_mass_over_M0": 0.0,
+          "alias_over_E0": 5.1003467244994604e-14,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -5.551115123125783e-17
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -1.3247416148435686e-06,
+            "nonlinear": 0.0002481306533750701,
+            "second_half": 0.0,
+            "time_residual": -1.840994970382844e-09
+          },
+          "force_work_over_E0": 0.0002576437033476361,
+          "heating_over_E0": -9.513050023569468e-06,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -5.151243178368587e-06,
+            "nonlinear": 9.098257558930505e-20,
+            "second_half": 0.0,
+            "time_residual": -8.068511792483395e-11
+          },
+          "max_saved_W": 1.0199326664407042,
+          "min_saved_D": 0.6423462628259861,
+          "min_saved_rho": 0.6420151157855147,
+          "nonrest_component_delta_error_absolute": 1.1539214028744027e-11,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -6.002998194014986e-07,
+            "nonlinear": 0.00029510730111741574,
+            "second_half": 0.0,
+            "time_residual": -2.1742607508557727e-09
+          },
+          "relative_mass": -5.1513238634864205e-06,
+          "relative_nonrest_energy": 0.00029450482703726334,
+          "relative_total_energy": 0.0002468040707652561,
+          "steps": [
+            0,
+            1664
+          ]
+        },
+        {
+          "RJD_energy_over_E0": 0.0,
+          "RJD_mass_over_M0": 0.0,
+          "alias_over_E0": 1.1301555036438263e-11,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -1.1351350068638377e-05,
+            "nonlinear": 0.00017917833562877968,
+            "second_half": 0.0,
+            "time_residual": -2.1001934297090828e-09
+          },
+          "force_work_over_E0": 0.00019338287942640285,
+          "heating_over_E0": -1.4204555099178208e-05,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -3.043346338357256e-05,
+            "nonlinear": 9.16587818967754e-19,
+            "second_half": 0.0,
+            "time_residual": -1.6858294053342775e-10
+          },
+          "max_saved_W": 1.020571228460417,
+          "min_saved_D": 0.45185054721241935,
+          "min_saved_rho": 0.4506933061604534,
+          "nonrest_component_delta_error_absolute": -7.332801033044234e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -7.738681890877272e-06,
+            "nonlinear": 0.00021310077705793124,
+            "second_half": 0.0,
+            "time_residual": -2.4658902281141664e-09
+          },
+          "relative_mass": -3.0433631966512177e-05,
+          "relative_nonrest_energy": 0.00020535962927682586,
+          "relative_total_energy": 0.0001678248853667116,
+          "steps": [
+            1664,
+            3328
+          ]
+        },
+        {
+          "RJD_energy_over_E0": 0.0,
+          "RJD_mass_over_M0": 0.0,
+          "alias_over_E0": -6.653112379397943e-10,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -5.9138327979871827e-05,
+            "nonlinear": 0.0006942436544741896,
+            "second_half": 0.0,
+            "time_residual": -2.2781451408166898e-09
+          },
+          "force_work_over_E0": 0.0007126323613403808,
+          "heating_over_E0": -1.838804155495341e-05,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00012115613496526764,
+            "nonlinear": 1.93264021272478e-18,
+            "second_half": 0.0,
+            "time_residual": -2.2247938028500797e-10
+          },
+          "max_saved_W": 1.0288937615256397,
+          "min_saved_D": 0.31258802779695893,
+          "min_saved_rho": 0.3108651700806118,
+          "nonrest_component_delta_error_absolute": -5.6559201766503975e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -4.7396978683128975e-05,
+            "nonlinear": 0.0008256794088237137,
+            "second_half": 0.0,
+            "time_residual": -2.6673283593951977e-09
+          },
+          "relative_mass": -0.000121156357444646,
+          "relative_nonrest_energy": 0.0007782797628122253,
+          "relative_total_energy": 0.0006351030483491769,
+          "steps": [
+            3328,
+            4992
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -2.9257211108287693e-08,
+          "RJD_mass_over_M0": -5.302813203725056e-22,
+          "alias_over_E0": -8.424888856792269e-09,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00016220944499985697,
+            "nonlinear": 0.0003595416237044746,
+            "second_half": 0.0,
+            "time_residual": -2.4344410854603884e-09
+          },
+          "force_work_over_E0": 0.00037108204319089895,
+          "heating_over_E0": -1.150273738645924e-05,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0003774851952582297,
+            "nonlinear": 9.433162047373892e-19,
+            "second_half": 0.0,
+            "time_residual": -2.7459777962231016e-10
+          },
+          "max_saved_W": 1.0302048527862249,
+          "min_saved_D": 0.1949331959302176,
+          "min_saved_rho": 0.1925983835868858,
+          "nonrest_component_delta_error_absolute": 1.9042545318370685e-11,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00012145296066468612,
+            "nonlinear": 0.00042761084439824076,
+            "second_half": 0.0,
+            "time_residual": -2.843347428860251e-09
+          },
+          "relative_mass": -0.0003774854698560084,
+          "relative_nonrest_energy": 0.0003061550403861258,
+          "relative_total_energy": 0.00019732974426353215,
+          "steps": [
+            4992,
+            6656
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -8.907511543430122e-07,
+          "RJD_mass_over_M0": -8.257303313285361e-21,
+          "alias_over_E0": -1.8821592112511344e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -2.7755575615628914e-17
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00027776295039430246,
+            "nonlinear": 1.3160291036823226e-05,
+            "second_half": 0.0,
+            "time_residual": -2.4566596973774565e-09
+          },
+          "force_work_over_E0": 8.249359779235612e-06,
+          "heating_over_E0": 5.820504004043138e-06,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0007510592844037693,
+            "nonlinear": -1.9211739587863174e-18,
+            "second_half": 0.0,
+            "time_residual": -1.9492673285612325e-11
+          },
+          "max_saved_W": 1.0271791123508935,
+          "min_saved_D": 0.15773016945191207,
+          "min_saved_rho": 0.15651820017372176,
+          "nonrest_component_delta_error_absolute": -1.531930138298776e-11,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0001881574346787655,
+            "nonlinear": 1.565182663637361e-05,
+            "second_half": 0.0,
+            "time_residual": -2.918069584558797e-09
+          },
+          "relative_mass": -0.0007510593038964445,
+          "relative_nonrest_energy": -0.00017250852611197645,
+          "relative_total_energy": -0.0002646051160171766,
+          "steps": [
+            6656,
+            8320
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -3.416122033315139e-06,
+          "RJD_mass_over_M0": -2.068255066840951e-20,
+          "alias_over_E0": -1.4221758815510857e-08,
+          "closure_error_absolute": {
+            "energy": -6.938893903907228e-18,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00042688991879532147,
+            "nonlinear": 0.0004055649932390967,
+            "second_half": 0.0,
+            "time_residual": -8.302830566375221e-10
+          },
+          "force_work_over_E0": 0.00041081280652557493,
+          "heating_over_E0": -1.81746949434764e-06,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0014333377209091022,
+            "nonlinear": 3.0302235317652167e-19,
+            "second_half": 0.0,
+            "time_residual": 9.652351580449413e-09
+          },
+          "max_saved_W": 1.0367377553503923,
+          "min_saved_D": 0.1713353381559412,
+          "min_saved_rho": 0.1683085500330638,
+          "nonrest_component_delta_error_absolute": -8.526512829121202e-14,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00023634698011418186,
+            "nonlinear": 0.0004823474607209398,
+            "second_half": 0.0,
+            "time_residual": -2.8148787849765833e-09
+          },
+          "relative_mass": -0.0014333280685575212,
+          "relative_nonrest_energy": 0.000245997665727973,
+          "relative_total_energy": -2.1325755839281442e-05,
+          "steps": [
+            8320,
+            9984
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -6.791646684571126e-06,
+          "RJD_mass_over_M0": -5.1969967698508766e-20,
+          "alias_over_E0": 9.900923847112194e-09,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -1.3877787807814457e-17
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0006187186164469762,
+            "nonlinear": 0.00018629023899869684,
+            "second_half": 0.0,
+            "time_residual": -7.164858839601902e-10
+          },
+          "force_work_over_E0": 0.00022571804569115558,
+          "heating_over_E0": -3.2646060931734714e-05,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.002509198713142043,
+            "nonlinear": -7.2397424800546e-19,
+            "second_half": 0.0,
+            "time_residual": 1.082224124850198e-08
+          },
+          "max_saved_W": 1.0395427632175156,
+          "min_saved_D": 0.1510670005690521,
+          "min_saved_rho": 0.14859081614741776,
+          "nonrest_component_delta_error_absolute": 2.2737367544323206e-13,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0002608087155202318,
+            "nonlinear": 0.00022155912180799202,
+            "second_half": 0.0,
+            "time_residual": -2.901023394839053e-09
+          },
+          "relative_mass": -0.0025091878909007954,
+          "relative_nonrest_energy": -3.92524947356346e-05,
+          "relative_total_energy": -0.0004324290939341634,
+          "steps": [
+            9984,
+            11648
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -1.7842847251055995e-05,
+          "RJD_mass_over_M0": -1.4341933018308817e-19,
+          "alias_over_E0": 3.1399541355172455e-08,
+          "closure_error_absolute": {
+            "energy": 5.551115123125783e-17,
+            "mass": 0.0,
+            "nonrest": 5.551115123125783e-17
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0007300602180653812,
+            "nonlinear": 0.0004707344511271558,
+            "second_half": 0.0,
+            "time_residual": -1.1779381397186216e-09
+          },
+          "force_work_over_E0": 0.0005104603062637742,
+          "heating_over_E0": -2.191440742691763e-05,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0031762745132925723,
+            "nonlinear": 7.959416094992609e-19,
+            "second_half": 0.0,
+            "time_residual": 8.81464416876758e-09
+          },
+          "max_saved_W": 1.0347074203202138,
+          "min_saved_D": 0.14885694678377256,
+          "min_saved_rho": 0.1464330983385302,
+          "nonrest_component_delta_error_absolute": -2.8990143619012088e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00026693748136958647,
+            "nonlinear": 0.0005598549454715621,
+            "second_half": 0.0,
+            "time_residual": -3.0697560701400884e-09
+          },
+          "relative_mass": -0.0031762656986484028,
+          "relative_nonrest_energy": 0.00029291439434590556,
+          "relative_total_energy": -0.0002593269448763651,
+          "steps": [
+            11648,
+            13312
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -3.484391947328738e-05,
+          "RJD_mass_over_M0": -2.2216051209305966e-19,
+          "alias_over_E0": 4.8103406905976456e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0007450517710214851,
+            "nonlinear": 0.0003662222152722435,
+            "second_half": 0.0,
+            "time_residual": -1.2989410745861136e-09
+          },
+          "force_work_over_E0": 0.00040805930578286247,
+          "heating_over_E0": -7.0412744442375655e-06,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0032834046787779347,
+            "nonlinear": -3.722650458095755e-19,
+            "second_half": 0.0,
+            "time_residual": 8.303649465091569e-09
+          },
+          "max_saved_W": 1.0408792879648865,
+          "min_saved_D": 0.12538115025293864,
+          "min_saved_rho": 0.12289445327364902,
+          "nonrest_component_delta_error_absolute": 1.3926637620897964e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0002644851470615369,
+            "nonlinear": 0.0004355562204354853,
+            "second_half": 0.0,
+            "time_residual": -3.1169248950476187e-09
+          },
+          "relative_mass": -0.00328339637512847,
+          "relative_nonrest_energy": 0.00017106795644905337,
+          "relative_total_energy": -0.00037883085469031616,
+          "steps": [
+            13312,
+            14976
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -5.0402438980426834e-05,
+          "RJD_mass_over_M0": -3.7823817473871354e-19,
+          "alias_over_E0": 3.584274450077718e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -6.938893903907228e-17
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0008267736633472357,
+            "nonlinear": 0.00017526670704730873,
+            "second_half": 0.0,
+            "time_residual": 5.192126339316457e-11
+          },
+          "force_work_over_E0": 0.00023587188979162666,
+          "heating_over_E0": -1.023858650839187e-05,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0037966461983782278,
+            "nonlinear": 3.2053018900545345e-19,
+            "second_half": 0.0,
+            "time_residual": 1.7060251022715845e-08
+          },
+          "max_saved_W": 1.0931618289389646,
+          "min_saved_D": 0.07996927479103022,
+          "min_saved_rho": 0.07666805140794501,
+          "nonrest_component_delta_error_absolute": 1.247713043994736e-11,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00026451078280369386,
+            "nonlinear": 0.00020844859024445153,
+            "second_half": 0.0,
+            "time_residual": -3.1681335944869295e-09
+          },
+          "relative_mass": -0.0037966291381272047,
+          "relative_nonrest_energy": -5.606536069283685e-05,
+          "relative_total_energy": -0.0006515069043786636,
+          "steps": [
+            14976,
+            16640
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -4.027347635697669e-05,
+          "RJD_mass_over_M0": -3.6742289599280517e-19,
+          "alias_over_E0": 5.974458128547136e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -1.3877787807814457e-16
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0009060528512153423,
+            "nonlinear": 0.00015247541412634246,
+            "second_half": 0.0,
+            "time_residual": 2.2154729702827582e-09
+          },
+          "force_work_over_E0": 0.000192623508376341,
+          "heating_over_E0": 6.563752569268934e-08,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0041240594571250126,
+            "nonlinear": -1.1574711635868292e-18,
+            "second_half": 0.0,
+            "time_residual": 2.9431196811903666e-08
+          },
+          "max_saved_W": 1.0651380675453976,
+          "min_saved_D": 0.08948789923828725,
+          "min_saved_rho": 0.08657305979538786,
+          "nonrest_component_delta_error_absolute": -9.634959496906959e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0002968126759200629,
+            "nonlinear": 0.00018134239900448394,
+            "second_half": 0.0,
+            "time_residual": -2.9370684613001404e-09
+          },
+          "relative_mass": -0.004124030025928201,
+          "relative_nonrest_energy": -0.00011547321398404035,
+          "relative_total_energy": -0.0007535752216160296,
+          "steps": [
+            16640,
+            18304
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -4.958329274428013e-05,
+          "RJD_mass_over_M0": -3.039678156537627e-19,
+          "alias_over_E0": 4.5937544437698265e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -5.551115123125783e-17
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0010583673233888913,
+            "nonlinear": 2.68631876089023e-05,
+            "second_half": 0.0,
+            "time_residual": 4.9566734168993515e-09
+          },
+          "force_work_over_E0": 8.701787414522917e-05,
+          "heating_over_E0": -1.0617331336484444e-05,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.004934140683962827,
+            "nonlinear": 4.072704022435959e-19,
+            "second_half": 0.0,
+            "time_residual": 4.6737173333855094e-08
+          },
+          "max_saved_W": 1.0479095871813116,
+          "min_saved_D": 0.09962303413254099,
+          "min_saved_rho": 0.09936357305158491,
+          "nonrest_component_delta_error_absolute": -1.6768808563938364e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0003245972816293437,
+            "nonlinear": 3.1948986096009806e-05,
+            "second_half": 0.0,
+            "time_residual": -2.953303848711343e-09
+          },
+          "relative_mass": -0.004934093946789493,
+          "relative_nonrest_energy": -0.0002926512488371827,
+          "relative_total_energy": -0.0010314991791065722,
+          "steps": [
+            18304,
+            19968
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -4.108306539075002e-05,
+          "RJD_mass_over_M0": -2.3635252588914055e-19,
+          "alias_over_E0": 2.699625973312837e-10,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -1.1102230246251565e-16
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.001035568202236625,
+            "nonlinear": 1.0163721312470488e-05,
+            "second_half": 0.0,
+            "time_residual": 2.485416834354159e-10
+          },
+          "force_work_over_E0": 5.387379695600604e-05,
+          "heating_over_E0": -2.6272802153828747e-06,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.004726015239572609,
+            "nonlinear": -2.1969439694530574e-18,
+            "second_half": 0.0,
+            "time_residual": 1.9025928908391582e-08
+          },
+          "max_saved_W": 1.0452735622227125,
+          "min_saved_D": 0.06971043054718871,
+          "min_saved_rho": 0.06954438015622165,
+          "nonrest_component_delta_error_absolute": 3.808509063674137e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0003368845526084577,
+            "nonlinear": 1.2087939660155583e-05,
+            "second_half": 0.0,
+            "time_residual": -3.3064350725199302e-09
+          },
+          "relative_mass": -0.004725996213643703,
+          "relative_nonrest_energy": -0.00032479991938337473,
+          "relative_total_energy": -0.001025404232382471,
+          "steps": [
+            19968,
+            21632
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -2.8768152964124602e-05,
+          "RJD_mass_over_M0": -1.714365337256405e-19,
+          "alias_over_E0": -7.557098639921857e-09,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0011013199077022893,
+            "nonlinear": 0.00045896404924278077,
+            "second_half": 0.0,
+            "time_residual": 7.328107451324958e-10
+          },
+          "force_work_over_E0": 0.0004910687950431772,
+          "heating_over_E0": -3.329035737631938e-06,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.005028079200644981,
+            "nonlinear": -1.0668311102650597e-18,
+            "second_half": 0.0,
+            "time_residual": 2.079743830053336e-08
+          },
+          "max_saved_W": 1.0734528478887357,
+          "min_saved_D": 0.06977346119229393,
+          "min_saved_rho": 0.06960231168529873,
+          "nonrest_component_delta_error_absolute": -5.002220859751105e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.00035789709571011093,
+            "nonlinear": 0.0005458561448964689,
+            "second_half": 0.0,
+            "time_residual": -3.0658692161323348e-09
+          },
+          "relative_mass": -0.005028058403206682,
+          "relative_nonrest_energy": 0.00018795598331714184,
+          "relative_total_energy": -0.0006423551256487635,
+          "steps": [
+            21632,
+            23296
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -3.113746997464206e-05,
+          "RJD_mass_over_M0": -1.5497988891028794e-19,
+          "alias_over_E0": 1.541391550239933e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0010801296972014528,
+            "nonlinear": 0.00014505419122366105,
+            "second_half": 0.0,
+            "time_residual": -4.428274716078636e-11
+          },
+          "force_work_over_E0": 0.0001796999829215677,
+          "heating_over_E0": -3.5237356387669952e-06,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.004934141977676622,
+            "nonlinear": -4.0851937777520285e-19,
+            "second_half": 0.0,
+            "time_residual": 1.716361235385203e-08
+          },
+          "max_saved_W": 1.0725524245660154,
+          "min_saved_D": 0.17551606854821988,
+          "min_saved_rho": 0.17533593741791215,
+          "nonrest_component_delta_error_absolute": 5.6274984672199935e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0003504795115757118,
+            "nonlinear": 0.00017251617365903805,
+            "second_half": 0.0,
+            "time_residual": -3.302119759847797e-09
+          },
+          "relative_mass": -0.004934124814064269,
+          "relative_nonrest_energy": -0.0001779666400364336,
+          "relative_total_energy": -0.000935075550260539,
+          "steps": [
+            23296,
+            24960
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -2.6770895912950923e-05,
+          "RJD_mass_over_M0": -1.222731465272383e-19,
+          "alias_over_E0": 1.3866744943527504e-08,
+          "closure_error_absolute": {
+            "energy": -2.220446049250313e-16,
+            "mass": 0.0,
+            "nonrest": -8.673617379884035e-17
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.001118228626618849,
+            "nonlinear": 0.0002734877820499003,
+            "second_half": 0.0,
+            "time_residual": -1.8886906789296047e-11
+          },
+          "force_work_over_E0": 0.0003038184150518083,
+          "heating_over_E0": -3.5736038339006508e-06,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0052025240051074536,
+            "nonlinear": -9.586006647224969e-19,
+            "second_half": 0.0,
+            "time_residual": 1.823555091876111e-08
+          },
+          "max_saved_W": 1.0723354299524457,
+          "min_saved_D": 0.16865539881525585,
+          "min_saved_rho": 0.16643278796030356,
+          "nonrest_component_delta_error_absolute": -2.0747847884194925e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0003449807321681487,
+            "nonlinear": 0.0003252650978488213,
+            "second_half": 0.0,
+            "time_residual": -3.474857718139235e-09
+          },
+          "relative_mass": -0.005202505769556535,
+          "relative_nonrest_energy": -1.971910917704558e-05,
+          "relative_total_energy": -0.0008447408634558556,
+          "steps": [
+            24960,
+            26624
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -2.8970624334393557e-05,
+          "RJD_mass_over_M0": -2.248594331836643e-19,
+          "alias_over_E0": -8.217332619659338e-10,
+          "closure_error_absolute": {
+            "energy": -1.1102230246251565e-16,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.002287455568365192,
+            "nonlinear": 0.0025568442415842864,
+            "second_half": 0.0,
+            "time_residual": -1.3835141404062795e-08
+          },
+          "force_work_over_E0": 0.002689981505565059,
+          "heating_over_E0": -0.00010416581791311717,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.008404096268532925,
+            "nonlinear": 2.3373425679032342e-18,
+            "second_half": 0.0,
+            "time_residual": 2.852339910606778e-08
+          },
+          "max_saved_W": 1.0395427632175156,
+          "min_saved_D": 0.14885694678377256,
+          "min_saved_rho": 0.1464330983385302,
+          "nonrest_component_delta_error_absolute": -4.831690603168681e-13,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0011294395327408593,
+            "nonlinear": 0.003040911686034169,
+            "second_half": 0.0,
+            "time_residual": -2.1854554601739908e-08
+          },
+          "relative_mass": -0.008404067745133817,
+          "relative_nonrest_energy": 0.0019114502987387077,
+          "relative_total_energy": 0.0002693748380776902,
+          "steps": [
+            0,
+            13312
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -0.00030286271179743863,
+          "RJD_mass_over_M0": -1.9568314935306483e-18,
+          "alias_over_E0": 2.1162180153325952e-07,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -1.1102230246251565e-16
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.007871492042732171,
+            "nonlinear": 0.0016084972678836094,
+            "second_half": 0.0,
+            "time_residual": 6.843309350606989e-09
+          },
+          "force_work_over_E0": 0.0019520335680686186,
+          "heating_over_E0": -4.088521018910364e-05,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.03602901144124567,
+            "nonlinear": -5.432830740363172e-18,
+            "second_half": 0.0,
+            "time_residual": 1.7675480111510425e-07
+          },
+          "max_saved_W": 1.0931618289389646,
+          "min_saved_D": 0.06971043054718871,
+          "min_saved_rho": 0.06954438015622165,
+          "nonrest_component_delta_error_absolute": 4.916955731459893e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.0025406477794770667,
+            "nonlinear": 0.0019130215518449142,
+            "second_half": 0.0,
+            "time_residual": -2.5324712566185328e-08
+          },
+          "relative_mass": -0.03602883468644456,
+          "relative_nonrest_energy": -0.0006276515523447186,
+          "relative_total_energy": -0.006262987931539211,
+          "steps": [
+            13312,
+            26624
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -0.00033183333613183213,
+          "RJD_mass_over_M0": -2.1816909267143126e-18,
+          "alias_over_E0": 2.1080006827129358e-07,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -6.661338147750939e-16
+          },
+          "energy_over_E0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.010158947611097363,
+            "nonlinear": 0.004165341509467896,
+            "second_half": 0.0,
+            "time_residual": -6.991832053455806e-09
+          },
+          "force_work_over_E0": 0.0046420150736336775,
+          "heating_over_E0": -0.00014505102810222082,
+          "mass_over_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.044433107709778596,
+            "nonlinear": -3.0954881724599382e-18,
+            "second_half": 0.0,
+            "time_residual": 2.0527820022117203e-07
+          },
+          "max_saved_W": 1.0931618289389646,
+          "min_saved_D": 0.06971043054718871,
+          "min_saved_rho": 0.06954438015622165,
+          "nonrest_component_delta_error_absolute": 4.433786671143025e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 0.0,
+            "integrating_factor": -0.003670087312217926,
+            "nonlinear": 0.004953933237879083,
+            "second_half": 0.0,
+            "time_residual": -4.717926716792523e-08
+          },
+          "relative_mass": -0.044432902431578374,
+          "relative_nonrest_energy": 0.0012837987463939892,
+          "relative_total_energy": -0.005993613093461521,
+          "steps": [
+            0,
+            26624
+          ]
+        }
+      ]
+    },
+    "strang_D": {
+      "RJD_active_stages": 61817,
+      "RJD_all_stage_max_nu_ratio": 0.280067536538011,
+      "RJD_total_stages": 79872,
+      "duration_seconds": 9524.494632215996,
+      "max_abs_mass_drift_over_M0": 7.120055804574559e-09,
+      "max_abs_recovered_initial_final_error": 1.2732925824820995e-11,
+      "max_dt_over_dt_adv": 0.24203281111610747,
+      "max_dt_over_dt_reg": 0.28022535912907476,
+      "min_half_rho": 0.069197780931148,
+      "windows": [
+        {
+          "RJD_energy_over_E0": 0.0,
+          "RJD_mass_over_M0": 0.0,
+          "alias_over_E0": 3.7050673482944997e-14,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": 8.410226745893228e-10,
+            "integrating_factor": -4.845209848006636e-07,
+            "nonlinear": 0.0002481301519467909,
+            "second_half": 8.412098847005712e-10,
+            "time_residual": -1.8411728139813519e-09
+          },
+          "force_work_over_E0": 0.0002576436508296228,
+          "heating_over_E0": -9.513498919882539e-06,
+          "mass_over_M0": {
+            "first_half": -6.084222826540373e-14,
+            "integrating_factor": 0.0,
+            "nonlinear": -1.4819034857668373e-18,
+            "second_half": -2.039532322267771e-14,
+            "time_residual": -8.062786733838095e-11
+          },
+          "max_saved_W": 1.0199326663042831,
+          "min_saved_D": 0.6425356826253914,
+          "min_saved_rho": 0.64220415815629,
+          "nonrest_component_delta_error_absolute": -4.206412995699793e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": 1.0002584786062835e-09,
+            "integrating_factor": -5.762515763948822e-07,
+            "nonlinear": 0.0002951067047576187,
+            "second_half": 1.0004734742544888e-09,
+            "time_residual": -2.1744831030087974e-09
+          },
+          "relative_mass": -8.070910637177251e-11,
+          "relative_nonrest_energy": 0.00029453027943007363,
+          "relative_total_energy": 0.0002476454720217356,
+          "steps": [
+            0,
+            1664
+          ]
+        },
+        {
+          "RJD_energy_over_E0": 0.0,
+          "RJD_mass_over_M0": 0.0,
+          "alias_over_E0": 1.0877673214803176e-11,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -1.4613221474462783e-09,
+            "integrating_factor": -6.366921792862272e-06,
+            "nonlinear": 0.00017917553871588877,
+            "second_half": -1.4895171867107477e-09,
+            "time_residual": -2.1001500462641736e-09
+          },
+          "force_work_over_E0": 0.00019338293155128584,
+          "heating_over_E0": -1.420740371307028e-05,
+          "mass_over_M0": {
+            "first_half": 1.3165295720706005e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": -1.1466571621642266e-18,
+            "second_half": -2.8771155400080744e-13,
+            "time_residual": -1.6846697279920632e-10
+          },
+          "max_saved_W": 1.0205725426115684,
+          "min_saved_D": 0.45096137993316504,
+          "min_saved_rho": 0.44980028596639576,
+          "nonrest_component_delta_error_absolute": -9.094947017729282e-13,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.7380078347623486e-09,
+            "integrating_factor": -7.5723216021887136e-06,
+            "nonlinear": 0.00021309745062726506,
+            "second_half": -1.7714614266116837e-09,
+            "time_residual": -2.4658605864885136e-09
+          },
+          "relative_mass": -1.6862303254265724e-10,
+          "relative_nonrest_energy": 0.00020551915369522848,
+          "relative_total_energy": 0.00017280356593364608,
+          "steps": [
+            1664,
+            3328
+          ]
+        },
+        {
+          "RJD_energy_over_E0": 0.0,
+          "RJD_mass_over_M0": 0.0,
+          "alias_over_E0": -6.878685345618851e-10,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 2.220446049250313e-16
+          },
+          "energy_over_E0": {
+            "first_half": -2.3946326947492695e-08,
+            "integrating_factor": -3.926040288058555e-05,
+            "nonlinear": 0.0006942161399396318,
+            "second_half": -2.4197659804951682e-08,
+            "time_residual": -2.2796789348754188e-09
+          },
+          "force_work_over_E0": 0.0007126292398643743,
+          "heating_over_E0": -1.841241205620782e-05,
+          "mass_over_M0": {
+            "first_half": 4.709257216022774e-14,
+            "integrating_factor": 0.0,
+            "nonlinear": -7.248390151798195e-20,
+            "second_half": 2.0211994474608696e-13,
+            "time_residual": -2.2319862580470804e-10
+          },
+          "max_saved_W": 1.0288874875416654,
+          "min_saved_D": 0.2813639790362812,
+          "min_saved_rho": 0.27948440011725695,
+          "nonrest_component_delta_error_absolute": 1.3272938303998671e-11,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -2.847990779566854e-08,
+            "integrating_factor": -4.6693269764452545e-05,
+            "nonlinear": 0.0008256466851762147,
+            "second_half": -2.8778852899403854e-08,
+            "time_residual": -2.66901636559687e-09
+          },
+          "relative_mass": -2.229494133602856e-10,
+          "relative_nonrest_energy": 0.0007788934876347016,
+          "relative_total_energy": 0.000654905313393359,
+          "steps": [
+            3328,
+            4992
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -1.4260873890422917e-07,
+          "RJD_mass_over_M0": -2.4127572137056853e-21,
+          "alias_over_E0": -7.884854338475021e-09,
+          "closure_error_absolute": {
+            "energy": -5.551115123125783e-17,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -8.68605249335669e-08,
+            "integrating_factor": -0.00010022687613353246,
+            "nonlinear": 0.0003593367034111748,
+            "second_half": -8.764691931831256e-08,
+            "time_residual": -2.4465016010700895e-09
+          },
+          "force_work_over_E0": 0.0003710760597138376,
+          "heating_over_E0": -1.1588862709420022e-05,
+          "mass_over_M0": {
+            "first_half": 2.1426547430565908e-14,
+            "integrating_factor": 0.0,
+            "nonlinear": 1.7425830581476046e-18,
+            "second_half": -2.6204552927114565e-13,
+            "time_residual": -3.095479575063582e-10
+          },
+          "max_saved_W": 1.0302026384317862,
+          "min_saved_D": 0.17136385862152428,
+          "min_saved_rho": 0.169231695909051,
+          "nonrest_component_delta_error_absolute": 4.405364961712621e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.0330515695933633e-07,
+            "integrating_factor": -0.00011920205147119475,
+            "nonlinear": 0.0004273671281387728,
+            "second_half": -1.0424037961228892e-07,
+            "time_residual": -2.851074422645956e-09
+          },
+          "relative_mass": -3.0978857474561573e-10,
+          "relative_nonrest_energy": 0.00030795468005658373,
+          "relative_total_energy": 0.0002589328733317894,
+          "steps": [
+            4992,
+            6656
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -1.8471024021110393e-06,
+          "RJD_mass_over_M0": -1.635984271927535e-20,
+          "alias_over_E0": -1.7760612854544496e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -1.334440522271669e-07,
+            "integrating_factor": -0.00015440186585363423,
+            "nonlinear": 1.1935788008976637e-05,
+            "second_half": -1.3463307821625572e-07,
+            "time_residual": -2.518010030903393e-09
+          },
+          "force_work_over_E0": 8.261468757314631e-06,
+          "heating_over_E0": 5.53918226662759e-06,
+          "mass_over_M0": {
+            "first_half": -2.7728473145438236e-14,
+            "integrating_factor": 0.0,
+            "nonlinear": 1.1444265129226194e-18,
+            "second_half": 6.771705631799172e-14,
+            "time_residual": -3.4855458547391054e-10
+          },
+          "max_saved_W": 1.0272042940306658,
+          "min_saved_D": 0.14463050582845494,
+          "min_saved_rho": 0.14330791385127206,
+          "nonrest_component_delta_error_absolute": -4.604316927725449e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.5870797204895665e-07,
+            "integrating_factor": -0.0001836335708618951,
+            "nonlinear": 1.4195497969025002e-05,
+            "second_half": -1.6012212515554231e-07,
+            "time_residual": -2.9287361659714497e-09
+          },
+          "relative_mass": -3.485145957463114e-10,
+          "relative_nonrest_energy": -0.00016975983172624057,
+          "relative_total_energy": -0.00014273667298513192,
+          "steps": [
+            6656,
+            8320
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -5.671977771065001e-06,
+          "RJD_mass_over_M0": -3.6733616026678254e-20,
+          "alias_over_E0": -7.750784643460003e-09,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -4.645945970926021e-07,
+            "integrating_factor": -0.000190809303960216,
+            "nonlinear": 0.0004025211536684119,
+            "second_half": -4.6673800651274004e-07,
+            "time_residual": -2.5545043058042043e-09
+          },
+          "force_work_over_E0": 0.0004106930898558235,
+          "heating_over_E0": -2.492207631703214e-06,
+          "mass_over_M0": {
+            "first_half": 2.0315116895397516e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": 5.510965768584252e-20,
+            "second_half": -7.940426400739131e-14,
+            "time_residual": -3.606282719910162e-10
+          },
+          "max_saved_W": 1.0384967907257248,
+          "min_saved_D": 0.17420527073265807,
+          "min_saved_rho": 0.17181338135115234,
+          "nonrest_component_delta_error_absolute": -8.981260180007666e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -5.525527190622671e-07,
+            "integrating_factor": -0.00022693374620940486,
+            "nonlinear": 0.0004787273546658392,
+            "second_half": -5.551018700319516e-07,
+            "time_residual": -2.9698538010357803e-09
+          },
+          "relative_mass": -3.6050452503095997e-10,
+          "relative_nonrest_energy": 0.00025068298401353906,
+          "relative_total_energy": 0.00021077796260028474,
+          "steps": [
+            8320,
+            9984
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -1.0635999791864858e-05,
+          "RJD_mass_over_M0": -8.657742931731048e-20,
+          "alias_over_E0": 2.0688228778122423e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": -6.938893903907228e-18
+          },
+          "energy_over_E0": {
+            "first_half": -9.624816624412051e-07,
+            "integrating_factor": -0.00020500800171967547,
+            "nonlinear": 0.00018131320306220914,
+            "second_half": -9.648298836627784e-07,
+            "time_residual": -2.6423561250185003e-09
+          },
+          "force_work_over_E0": 0.000225518473486105,
+          "heating_over_E0": -3.3589958860809146e-05,
+          "mass_over_M0": {
+            "first_half": -2.0899477279867497e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": -2.0788598075458328e-19,
+            "second_half": 3.909485552571705e-13,
+            "time_residual": -4.039409488444679e-10
+          },
+          "max_saved_W": 1.0450691799635148,
+          "min_saved_D": 0.1338954400445207,
+          "min_saved_rho": 0.13037540108982926,
+          "nonrest_component_delta_error_absolute": 1.4210854715202004e-13,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.1447007941046718e-06,
+            "integrating_factor": -0.0002438205730410831,
+            "nonlinear": 0.00021563982234698936,
+            "second_half": -1.1474936993786688e-06,
+            "time_residual": -3.0661378698450866e-09
+          },
+          "relative_mass": -4.037589952698954e-10,
+          "relative_nonrest_energy": -3.0476011325446953e-05,
+          "relative_total_energy": -2.5624752559695337e-05,
+          "steps": [
+            9984,
+            11648
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -2.3229577159805826e-05,
+          "RJD_mass_over_M0": -1.941830842384363e-19,
+          "alias_over_E0": 3.9739088539044076e-08,
+          "closure_error_absolute": {
+            "energy": -5.551115123125783e-17,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -8.588166428388193e-07,
+            "integrating_factor": -0.00020637072451995525,
+            "nonlinear": 0.0004634685359487263,
+            "second_half": -8.603939116644647e-07,
+            "time_residual": -2.728113192992824e-09
+          },
+          "force_work_over_E0": 0.0005099301701678458,
+          "heating_over_E0": -2.3271796147852727e-05,
+          "mass_over_M0": {
+            "first_half": -1.0495570826951002e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": 2.523726093974018e-18,
+            "second_half": 1.6213136157353347e-13,
+            "time_residual": -4.815197195745741e-10
+          },
+          "max_saved_W": 1.0391772480012287,
+          "min_saved_D": 0.13691900087598388,
+          "min_saved_rho": 0.13353754748391874,
+          "nonrest_component_delta_error_absolute": 8.86757334228605e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.021409701885224e-06,
+            "integrating_factor": -0.0002454412895559179,
+            "nonlinear": 0.000551213431054505,
+            "second_half": -1.0232856333221369e-06,
+            "time_residual": -3.1534432712620866e-09
+          },
+          "relative_mass": -4.81462541397544e-10,
+          "relative_nonrest_energy": 0.00030372429272010836,
+          "relative_total_energy": 0.00025537587276107474,
+          "steps": [
+            11648,
+            13312
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -4.2958624325246155e-05,
+          "RJD_mass_over_M0": -2.913086673564396e-19,
+          "alias_over_E0": 5.555571454617668e-08,
+          "closure_error_absolute": {
+            "energy": 2.7755575615628914e-17,
+            "mass": 0.0,
+            "nonrest": -2.7755575615628914e-17
+          },
+          "energy_over_E0": {
+            "first_half": -6.914729948578159e-07,
+            "integrating_factor": -0.00020262066489345551,
+            "nonlinear": 0.0003549404177450951,
+            "second_half": -6.92538487416933e-07,
+            "time_residual": -2.7650610949233236e-09
+          },
+          "force_work_over_E0": 0.0004066283822104004,
+          "heating_over_E0": -8.784895854605269e-06,
+          "mass_over_M0": {
+            "first_half": -6.657125164256039e-14,
+            "integrating_factor": 0.0,
+            "nonlinear": -7.124077401316901e-19,
+            "second_half": -1.8619325975759146e-13,
+            "time_residual": -5.147620307429892e-10
+          },
+          "max_saved_W": 1.046898793938609,
+          "min_saved_D": 0.12119519517026714,
+          "min_saved_rho": 0.11861301646429247,
+          "nonrest_component_delta_error_absolute": -1.6768808563938364e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -8.22384189156673e-07,
+            "integrating_factor": -0.00024098126029168632,
+            "nonlinear": 0.00042213852788237184,
+            "second_half": -8.236513804922212e-07,
+            "time_residual": -3.1910927238859007e-09
+          },
+          "relative_mass": -5.15014795966797e-10,
+          "relative_nonrest_energy": 0.0001795080409283127,
+          "relative_total_energy": 0.00015093297630826996,
+          "steps": [
+            13312,
+            14976
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -5.915433565580395e-05,
+          "RJD_mass_over_M0": -4.956243507492757e-19,
+          "alias_over_E0": 4.527665940108353e-08,
+          "closure_error_absolute": {
+            "energy": -3.469446951953614e-17,
+            "mass": 0.0,
+            "nonrest": -6.245004513516506e-17
+          },
+          "energy_over_E0": {
+            "first_half": -8.344901134591038e-07,
+            "integrating_factor": -0.00019876947093484026,
+            "nonlinear": 0.00016373788144560204,
+            "second_half": -8.356086531632745e-07,
+            "time_residual": -2.866048155256008e-09
+          },
+          "force_work_over_E0": 0.00023473996235613267,
+          "heating_over_E0": -1.1893021914127806e-05,
+          "mass_over_M0": {
+            "first_half": 2.681182940509317e-14,
+            "integrating_factor": 0.0,
+            "nonlinear": 1.102851467363405e-19,
+            "second_half": 5.889436031717046e-14,
+            "time_residual": -5.49988879668078e-10
+          },
+          "max_saved_W": 1.093437968300347,
+          "min_saved_D": 0.07689196797898447,
+          "min_saved_rho": 0.07416152658422233,
+          "nonrest_component_delta_error_absolute": 2.4158453015843406e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -9.924776447485646e-07,
+            "integrating_factor": -0.00023640094971841464,
+            "nonlinear": 0.00019473710171171368,
+            "second_half": -9.938079549538148e-07,
+            "time_residual": -3.3045296538527375e-09
+          },
+          "relative_mass": -5.499031733680706e-10,
+          "relative_nonrest_energy": -4.365343813605725e-05,
+          "relative_total_energy": -3.6704554304015895e-05,
+          "steps": [
+            14976,
+            16640
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -4.899091693875605e-05,
+          "RJD_mass_over_M0": -4.302259336747555e-19,
+          "alias_over_E0": 6.933641694408801e-08,
+          "closure_error_absolute": {
+            "energy": 2.7755575615628914e-17,
+            "mass": 0.0,
+            "nonrest": 2.7755575615628914e-17
+          },
+          "energy_over_E0": {
+            "first_half": -1.1836568454138351e-06,
+            "integrating_factor": -0.00022280390640299204,
+            "nonlinear": 0.00014358983202578284,
+            "second_half": -1.1876458504675033e-06,
+            "time_residual": -2.893650485365433e-09
+          },
+          "force_work_over_E0": 0.00019504567218370044,
+          "heating_over_E0": -2.534259636105643e-06,
+          "mass_over_M0": {
+            "first_half": 2.5975391992028297e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": 3.3531989693361097e-18,
+            "second_half": 1.0988266837386474e-13,
+            "time_residual": -5.525819534719604e-10
+          },
+          "max_saved_W": 1.0618122228828137,
+          "min_saved_D": 0.08003549115861887,
+          "min_saved_rho": 0.0770664649913738,
+          "nonrest_component_delta_error_absolute": 3.296918293926865e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.4077494438931522e-06,
+            "integrating_factor": -0.00026498563802037023,
+            "nonlinear": 0.00017077457871752445,
+            "second_half": -1.41249362789086e-06,
+            "time_residual": -3.336866792047271e-09
+          },
+          "relative_mass": -5.522123135304674e-10,
+          "relative_nonrest_energy": -9.703463924142183e-05,
+          "relative_total_energy": -8.15882707235759e-05,
+          "steps": [
+            16640,
+            18304
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -5.712225888045161e-05,
+          "RJD_mass_over_M0": -3.7866131501968516e-19,
+          "alias_over_E0": 6.147502017055063e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -1.6066103095724666e-06,
+            "integrating_factor": -0.00024090709331413615,
+            "nonlinear": 1.3057053910339751e-05,
+            "second_half": -1.6101017434192636e-06,
+            "time_residual": -3.013933041072169e-09
+          },
+          "force_work_over_E0": 8.306423490079454e-05,
+          "heating_over_E0": -1.2946397130173725e-05,
+          "mass_over_M0": {
+            "first_half": 1.360070149736991e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": 5.1288880756685135e-19,
+            "second_half": 8.14667124231677e-14,
+            "time_residual": -5.719732052172476e-10
+          },
+          "max_saved_W": 1.0456339713785754,
+          "min_saved_D": 0.09905384065711259,
+          "min_saved_rho": 0.09871205072016322,
+          "nonrest_component_delta_error_absolute": -2.5295321393059567e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.910777376134276e-06,
+            "integrating_factor": -0.00028651616058299943,
+            "nonlinear": 1.552904442725365e-05,
+            "second_half": -1.914929805684688e-06,
+            "time_residual": -3.476250314047352e-09
+          },
+          "relative_mass": -5.717557309769618e-10,
+          "relative_nonrest_energy": -0.00027481629958787875,
+          "relative_total_energy": -0.0002310697653898292,
+          "steps": [
+            18304,
+            19968
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -4.5777054365783386e-05,
+          "RJD_mass_over_M0": -2.943086493716623e-19,
+          "alias_over_E0": 2.5836451997690352e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -1.2427548734057983e-06,
+            "integrating_factor": -0.00025238879704849766,
+            "nonlinear": 1.3765783342653257e-06,
+            "second_half": -1.2470211013225756e-06,
+            "time_residual": -3.0449839081816554e-09
+          },
+          "force_work_over_E0": 5.1084385990952573e-05,
+          "heating_over_E0": -3.95658974290155e-06,
+          "mass_over_M0": {
+            "first_half": -2.9905502028757764e-14,
+            "integrating_factor": 0.0,
+            "nonlinear": -1.81052358163058e-18,
+            "second_half": 3.437414026293996e-14,
+            "time_residual": -6.094610673622598e-10
+          },
+          "max_saved_W": 1.0442281011947954,
+          "min_saved_D": 0.06930157667286214,
+          "min_saved_rho": 0.0692053831527778,
+          "nonrest_component_delta_error_absolute": 5.5990767577895895e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.4780359872831731e-06,
+            "integrating_factor": -0.00030017160603155275,
+            "nonlinear": 1.6371952093632309e-06,
+            "second_half": -1.4831099191371748e-06,
+            "time_residual": -3.506082514925198e-09
+          },
+          "relative_mass": -6.094566005345492e-10,
+          "relative_nonrest_energy": -0.00030149906281112484,
+          "relative_total_energy": -0.0002535050396728689,
+          "steps": [
+            19968,
+            21632
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -3.372776103867853e-05,
+          "RJD_mass_over_M0": -2.1796765715272324e-19,
+          "alias_over_E0": 7.687478735618154e-09,
+          "closure_error_absolute": {
+            "energy": -5.551115123125783e-17,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -1.2791226983369024e-06,
+            "integrating_factor": -0.00026911297951415897,
+            "nonlinear": 0.0004523676445515016,
+            "second_half": -1.2832775457220209e-06,
+            "time_residual": -3.0718748345658607e-09
+          },
+          "force_work_over_E0": 0.0004908482518215558,
+          "heating_over_E0": -4.760533710111288e-06,
+          "mass_over_M0": {
+            "first_half": -2.2102572189070393e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": 2.1408018311983382e-18,
+            "second_half": 2.751077025710628e-13,
+            "time_residual": -6.312097044384147e-10
+          },
+          "max_saved_W": 1.0726438625979302,
+          "min_saved_D": 0.07053293614018911,
+          "min_saved_rho": 0.07034260269170414,
+          "nonrest_component_delta_error_absolute": -1.2647660696529783e-11,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.5212890136173225e-06,
+            "integrating_factor": -0.00032006204795682436,
+            "nonlinear": 0.000538010894182607,
+            "second_half": -1.5262305598889504e-06,
+            "time_residual": -3.5339469909701474e-09
+          },
+          "relative_mass": -6.311556203169326e-10,
+          "relative_nonrest_energy": 0.00021489779270528536,
+          "relative_total_energy": 0.0001806891929184491,
+          "steps": [
+            21632,
+            23296
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -3.639997821218653e-05,
+          "RJD_mass_over_M0": -1.975005595616939e-19,
+          "alias_over_E0": 3.3127295270430926e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -1.1497003198385224e-06,
+            "integrating_factor": -0.00026423613012252153,
+            "nonlinear": 0.00014848711442352297,
+            "second_half": -1.1534651354580397e-06,
+            "time_residual": -3.078232192952846e-09
+          },
+          "force_work_over_E0": 0.00019061931297346813,
+          "heating_over_E0": -5.765347633029068e-06,
+          "mass_over_M0": {
+            "first_half": 1.2317400260886818e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": -3.1202117064268414e-19,
+            "second_half": -1.439130672341753e-13,
+            "time_residual": -6.508187740399885e-10
+          },
+          "max_saved_W": 1.0757732360139856,
+          "min_saved_D": 0.18763359686804523,
+          "min_saved_rho": 0.18736302982603842,
+          "nonrest_component_delta_error_absolute": -1.2505552149377763e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.3673641674365008e-06,
+            "integrating_factor": -0.0003142619025804013,
+            "nonlinear": 0.0001765990255222589,
+            "second_half": -1.371841695765683e-06,
+            "time_residual": -3.537795505885987e-09
+          },
+          "relative_mass": -6.508395134166351e-10,
+          "relative_nonrest_energy": -0.0001404056207168505,
+          "relative_total_energy": -0.00011805525938648806,
+          "steps": [
+            23296,
+            24960
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -2.9877338738291786e-05,
+          "RJD_mass_over_M0": -1.7062327501024872e-19,
+          "alias_over_E0": 2.986721623447833e-08,
+          "closure_error_absolute": {
+            "energy": 1.9081958235744878e-17,
+            "mass": 0.0,
+            "nonrest": 2.0816681711721685e-17
+          },
+          "energy_over_E0": {
+            "first_half": -1.2567879740825272e-06,
+            "integrating_factor": -0.0002582118966164607,
+            "nonlinear": 0.0002508741834660939,
+            "second_half": -1.25995983895618e-06,
+            "time_residual": -3.0994779203565206e-09
+          },
+          "force_work_over_E0": 0.0002859268494757254,
+          "heating_over_E0": -5.2051944875742246e-06,
+          "mass_over_M0": {
+            "first_half": 1.902035761216011e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": 2.902348164380418e-18,
+            "second_half": -2.2446313591699795e-13,
+            "time_residual": -6.633730153416563e-10
+          },
+          "max_saved_W": 1.0806453062398476,
+          "min_saved_D": 0.15043791477538504,
+          "min_saved_rho": 0.1501824150218201,
+          "nonrest_component_delta_error_absolute": 1.3358203432289883e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.4947259074952688e-06,
+            "integrating_factor": -0.0003070971477744426,
+            "nonlinear": 0.0002983702424335476,
+            "second_half": -1.4984981983831096e-06,
+            "time_residual": -3.560686724789474e-09
+          },
+          "relative_mass": -6.634072719991036e-10,
+          "relative_nonrest_energy": -1.172369013349811e-05,
+          "relative_total_energy": -9.857560441325857e-06,
+          "steps": [
+            24960,
+            26624
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -4.152726586375096e-05,
+          "RJD_mass_over_M0": -3.3626672951540606e-19,
+          "alias_over_E0": 2.635411167001338e-08,
+          "closure_error_absolute": {
+            "energy": 0.0,
+            "mass": 0.0,
+            "nonrest": 0.0
+          },
+          "energy_over_E0": {
+            "first_half": -2.53076410595371e-06,
+            "integrating_factor": -0.0009029286178452618,
+            "nonlinear": 0.0025400972147018104,
+            "second_half": -2.5390877664815135e-06,
+            "time_residual": -1.9110487050909956e-08
+          },
+          "force_work_over_E0": 0.0026891350842262094,
+          "heating_over_E0": -0.00010753695777231816,
+          "mass_over_M0": {
+            "first_half": 8.020632728019324e-16,
+            "integrating_factor": 0.0,
+            "nonlinear": 2.5569147925264556e-18,
+            "second_half": 1.7336024739276053e-13,
+            "time_residual": -2.376484949332622e-09
+          },
+          "max_saved_W": 1.0450691799635148,
+          "min_saved_D": 0.1338954400445207,
+          "min_saved_rho": 0.13037540108982926,
+          "nonrest_component_delta_error_absolute": 7.986500349943526e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -3.0098940012122803e-06,
+            "integrating_factor": -0.001073873074082532,
+            "nonlinear": 0.0030209940747362297,
+            "second_half": -3.0197935483523494e-06,
+            "time_residual": -2.227860558585454e-08
+          },
+          "relative_mass": -2.3763107844650417e-09,
+          "relative_nonrest_energy": 0.0019410690344985474,
+          "relative_total_energy": 0.0016320796344970624,
+          "steps": [
+            0,
+            13312
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -0.000354008268155198,
+          "RJD_mass_over_M0": -2.4762204078964845e-18,
+          "alias_over_E0": 3.281622533001166e-07,
+          "closure_error_absolute": {
+            "energy": -2.220446049250313e-16,
+            "mass": 0.0,
+            "nonrest": -4.440892098500626e-16
+          },
+          "energy_over_E0": {
+            "first_half": -9.244596128966972e-06,
+            "integrating_factor": -0.0019090509388470626,
+            "nonlinear": 0.0015284307059022036,
+            "second_half": -9.26961835592579e-06,
+            "time_residual": -2.3833261632673816e-08
+          },
+          "force_work_over_E0": 0.00193795705191273,
+          "heating_over_E0": -5.584624010862858e-05,
+          "mass_over_M0": {
+            "first_half": 4.1844786746752243e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": 6.184570426813104e-18,
+            "second_half": 5.156121039440994e-15,
+            "time_residual": -4.744168630282594e-09
+          },
+          "max_saved_W": 1.093437968300347,
+          "min_saved_D": 0.06930157667286214,
+          "min_saved_rho": 0.0692053831527778,
+          "nonrest_component_delta_error_absolute": -5.4569682106375694e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.099480372976493e-05,
+            "integrating_factor": -0.0022704767129566915,
+            "nonlinear": 0.0018177966100866405,
+            "second_half": -1.1024563142196501e-05,
+            "time_residual": -2.7447251220404066e-08
+          },
+          "relative_mass": -4.7437450201095175e-09,
+          "relative_nonrest_energy": -0.0004747269169932332,
+          "relative_total_energy": -0.00039915828069138473,
+          "steps": [
+            13312,
+            26624
+          ]
+        },
+        {
+          "RJD_energy_over_E0": -0.000395535534018949,
+          "RJD_mass_over_M0": -2.8124871374118903e-18,
+          "alias_over_E0": 3.5451636497013e-07,
+          "closure_error_absolute": {
+            "energy": -2.220446049250313e-16,
+            "mass": 0.0,
+            "nonrest": -6.661338147750939e-16
+          },
+          "energy_over_E0": {
+            "first_half": -1.1775360234920681e-05,
+            "integrating_factor": -0.0028119795566923247,
+            "nonlinear": 0.004068527920604014,
+            "second_half": -1.1808706122407304e-05,
+            "time_residual": -4.294374868358377e-08
+          },
+          "force_work_over_E0": 0.00462709213613894,
+          "heating_over_E0": -0.00016338319788094673,
+          "mass_over_M0": {
+            "first_half": 4.192499307403244e-13,
+            "integrating_factor": 0.0,
+            "nonlinear": 8.74148521933956e-18,
+            "second_half": 1.7851636843220152e-13,
+            "time_residual": -7.120653579615217e-09
+          },
+          "max_saved_W": 1.093437968300347,
+          "min_saved_D": 0.06930157667286214,
+          "min_saved_rho": 0.0692053831527778,
+          "nonrest_component_delta_error_absolute": 2.5295321393059567e-12,
+          "nonrest_over_E0_minus_M0": {
+            "first_half": -1.4004697730977211e-05,
+            "integrating_factor": -0.0033443497870392237,
+            "nonlinear": 0.00483879068482287,
+            "second_half": -1.4044356690548852e-05,
+            "time_residual": -4.9725856806258606e-08
+          },
+          "relative_mass": -7.120055804574559e-09,
+          "relative_nonrest_energy": 0.0014663421175053141,
+          "relative_total_energy": 0.0012329213538056776,
+          "steps": [
+            0,
+            26624
+          ]
+        }
+      ]
+    }
+  },
+  "steps": 26624
+}

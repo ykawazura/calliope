@@ -1,0 +1,206 @@
+{
+  "candidate_adoption": false,
+  "compiler": {
+    "command": "mpif90",
+    "flags": [
+      "-O2",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-fcheck=all",
+      "-ffpe-trap=invalid,zero,overflow",
+      "-ffree-line-length-none",
+      "-I.",
+      "ifrk_density_pair.F90",
+      "-o",
+      "ifrk_density_pair"
+    ]
+  },
+  "design": {
+    "Fortran_flags": "non-fast -O2 -fno-fast-math -ffp-contract=off -fcheck=all; actual3 subroutine source bodies unchanged in generated include",
+    "Fourier": "m=(splus+sminus)/2, a=(splus-sminus)/2; IF rates=(0,lambda)",
+    "RHS_initial_crosscheck": "split C_m=lambda*sinh(a0)^2; C_a=lambda*(a0-sinh(a0)*cosh(a0)); tolerance256epsilon*max(1,abs(expected)); log N=0",
+    "T": 1,
+    "cases": 112,
+    "clarification_before_execution": "design_clarification_pre_execution.json; no numerical outcomes available",
+    "classification": "exploratory isolated source-method diagnostic after N64 results",
+    "compile_attempts_max": 1,
+    "controls": [
+      {
+        "delta": 0,
+        "family": "uniform",
+        "lambda_": 128,
+        "mean_D": 2,
+        "nstep": 16
+      },
+      {
+        "delta": 0.7,
+        "family": "zero_rate",
+        "lambda_": 0,
+        "mean_D": 1,
+        "nstep": 16
+      }
+    ],
+    "density_contrasts": [
+      0.2,
+      0.7
+    ],
+    "error_norm": "hypot(m_native-m_exact, a_native-a_exact) = real log RMS",
+    "exact_log_baseline": "m=m0; a=a0*exp(-lambda*T); distinct PDE oracle, no p gate",
+    "exact_split_log": "d=delta*exp(-lambda*T); m=log(mean_D)+0.5*log1p(-d*d), a=atanh(d)",
+    "formal_order_gate": {
+      "delta": 0.7,
+      "error": "hypot(m_native-m_exact,a_native-a_exact)",
+      "inclusive_range": [
+        2.5,
+        3.5
+      ],
+      "lambda_": 1,
+      "method": "split",
+      "nsteps": [
+        64,
+        128,
+        256
+      ],
+      "orders": [
+        "log2(e64/e128)",
+        "log2(e128/e256)"
+      ],
+      "point_reselection": false,
+      "require_resolution": "both errors > 256*epsilon*nstep*(1+lambda*T)*max(1,abs(m0_ref),abs(a0_ref)); pragmatic resolution screen, not a proved split roundoff bound"
+    },
+    "imaginary_gate": "maximag==0",
+    "initial_state_oracle": "m0_ref=log(mean_D)+0.5*log1p(-delta*delta); a0_ref=atanh(delta)",
+    "job": {
+      "approved": false,
+      "core_h_upper": "1/3",
+      "h_rt_s": 300,
+      "hosts": 1,
+      "max_jobs": 1,
+      "points_upper": 0.001,
+      "resource": "cpu_4",
+      "resource_increase": false,
+      "resume": false,
+      "retry": false,
+      "slots": 4,
+      "workflow_timeout_s": 240
+    },
+    "limitations": [
+      "No RJD, filtering, MHD or recovery in pair toy.",
+      "No full hyperdiffusion positivity claim.",
+      "Fine toy3rd gate passing does not certify N64 third order or identify its cause.",
+      "Different non-fast build is a source-algorithm diagnostic, not production binary bitwise reproduction.",
+      "No scientific calculation or compilation during local preparation."
+    ],
+    "log_roundoff_bound": "256*epsilon*nstep*(1+lambda*T)*max(1,abs(m0),abs(a0))",
+    "main_mean_D": 1,
+    "methods": [
+      "log",
+      "split"
+    ],
+    "monitor_scope": "minD/maxabslog/maximag over3 stages and accepted states; maxsemimass over3 RHS stages only",
+    "native_exact_reference": false,
+    "native_programs_max": 1,
+    "new_MHD_solver_runs": 0,
+    "nonlinear": "DFT2[(L D)/D-L s], recomputed independently at all3 stage states; N0 retained",
+    "nsteps": [
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048,
+      4096
+    ],
+    "operator": "L=(lambda/2)*[[-1,1],[1,-1]]",
+    "positivity_finite": "reject, no floor/clip/global mass repair",
+    "rates": [
+      1,
+      16,
+      128
+    ],
+    "reference_eval": "stable Python math on approved compute allocation; native outputs final state, no shared evolution code in oracle",
+    "schema": "srmhd-ifrk-density-pair-design-v1",
+    "semimass_convention": "Dplus+Dminus; sum D_i*(Ls_i+inverseDFT2(nout)_i), using actual modal RHS passed to stages; native reports abs and abs divided by max(1,sum(abs(D_i*F_i))) on3 RHS stages only",
+    "source_common": "src/advance_common.F90",
+    "source_common_sha256": "c8c4cea905fa11df5fb06bbe188c72397d3cac5988325af4de40a297f0d0a9c2",
+    "source_methods": [
+      "eSSPIFRK1",
+      "eSSPIFRK2",
+      "eSSPIFRK3"
+    ],
+    "split_semimass_scaled_bound": "256*epsilon",
+    "stationary_control_bound": "256*epsilon*nstep*(1+lambda*T)*max(1,abs(m0_ref),abs(a0_ref))",
+    "stiff_sweep": "reported-only all pre-fixed rows retained; nonfinite/partial is execution failure, no rescue",
+    "total_toy_steps": 98176
+  },
+  "include_sha256": "85154589c7945f6eb4c18a89afa23f92e523c03a1d6ae32e3fceb2b6d36cfadc",
+  "job_cap": {
+    "compile_max": 1,
+    "h_rt_s": 300,
+    "metadata_suite_count": 16,
+    "native_max": 1,
+    "new_MHD_solver_runs": 0,
+    "workflow_s": 240
+  },
+  "method_sha256": {
+    "eSSPIFRK1": "571b7cc02fc7922bc917877b81fb1a5ed5eeae0a3af3ccdf545c98874eabbd2c",
+    "eSSPIFRK2": "8112ed19a78172a1245795db27d97dd23e38b3c31a163ee4c57a6c61ff959b52",
+    "eSSPIFRK3": "acbfcd40dee6652d4b0e85c5b59b78350dfd9bf6327acb733b6f9ab4bf271d56"
+  },
+  "native_output": {
+    "columns": [
+      "id",
+      "method_int",
+      "nstep",
+      "lambda",
+      "delta",
+      "mean_D",
+      "T",
+      "dt",
+      "t_final",
+      "m0",
+      "a0",
+      "m",
+      "a",
+      "Dplus",
+      "Dminus",
+      "N0_m",
+      "N0_a",
+      "min_D_all",
+      "max_abs_s_all",
+      "max_semimass_abs_stages",
+      "max_semimass_scaled_stages",
+      "stage_rhs_calls",
+      "steps_completed",
+      "max_imag_all"
+    ],
+    "file": "pair_output.dat",
+    "format": "id,method_int,nstep,18floats,2integers,last_float; rows whitespace-delimited, real es26.17e3",
+    "header1": "# ifrk_density_pair_v1",
+    "header2": "# real_bits INTEGER precision INTEGER epsilon REAL",
+    "stdout_sentinel": "PAIR_COMPLETE 112"
+  },
+  "native_source": "tests/SRMHD_COMP_ISOTH/stages/ifrk_density_pair.F90",
+  "native_source_sha256": "5190ac3fbe367734610b10daa6619c677c82b03a7bc3ae6a1474a382b53dfc9e",
+  "new_MHD_solver_runs": 0,
+  "old_source": "src/advance_common.F90",
+  "old_source_sha256": "c8c4cea905fa11df5fb06bbe188c72397d3cac5988325af4de40a297f0d0a9c2",
+  "output": "tests/SRMHD_COMP_ISOTH/runs/ifrk_density_pair_20261214",
+  "receipts": {
+    "attempt": "attempt.json:compile_attempts1,native_runs1,planned_toy_steps98176,input_sha256,exe_sha256,retryfalse",
+    "compile": "compile.json:status,timed_out,elapsed_s,argv,source_sha256,include_sha256,exe_sha256",
+    "process": "process_exit.json:status,timed_out,elapsed_s,exe_sha256,input_sha256"
+  },
+  "remote_root": "/gs/bs/tgh-26IDS/ua07691/calliope_srmhd_ifrk_density_pair_20261214",
+  "runtime_source_paths": [
+    "src/advance_common.F90",
+    "tests/SRMHD_COMP_ISOTH/stages/ifrk_density_pair.F90",
+    "tests/SRMHD_COMP_ISOTH/stages/ifrk_density_pair.py",
+    "tests/SRMHD_COMP_ISOTH/stages/ifrk_density_pair_spec.json",
+    "tests/SRMHD_COMP_ISOTH/stages/test_ifrk_density_pair.py",
+    "tests/SRMHD_COMP_ISOTH/stages/job-ifrk-density-pair.sh"
+  ],
+  "schema": "srmhd-ifrk-density-pair-spec-v1"
+}

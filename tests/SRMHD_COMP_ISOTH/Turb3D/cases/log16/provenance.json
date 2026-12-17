@@ -1,0 +1,5 @@
+{
+  "input_source": "runs/research_srmhd_strang_fresh16_20261216/job9839214_capture/results/log16/calliope.in",
+  "initial_condition": "tasks/SRMHD_COMP_ISOTH/strang_fresh16_20261216/input/seed",
+  "input_sha256": "1c9a5ff7ecad3e6112599ca9ee0e78dde6ae06567a5aaf02ad043851d758bbc4"
+}

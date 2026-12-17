@@ -1,0 +1,29 @@
+--- a/src/force_common.F90
++++ b/src/force_common.F90
+@@ -186,9 +186,12 @@
+ 
+     if(proc0) print '("  forcing: nk_stir = ", i0, " modes per field, stir_seed = ", i0)', nk_stir, stir_seed
+ 
+-    ! if(proc0) then
+-    !   call open_output_file (force_unit, 'force.dat')
+-    ! endif
++    if(proc0) then
++      open(newunit=force_unit, file='ou_trace.dat', access='stream', form='unformatted', status='new', action='write')
++      write(force_unit) nfields, nk_stir, nseed
++      write(force_unit) 0.d0, a_force, b_force, fin_seed
++      flush(force_unit)
++    endif
+ 
+   end subroutine read_parameters
+ 
+@@ -251,6 +254,10 @@
+     !   write (unit=force_unit, fmt="(100es30.21)")
+     !   flush (force_unit)
+     ! endif
++    if(proc0) then
++      write(force_unit) dt, a_force, b_force, fin_seed
++      flush(force_unit)
++    endif
+ 
+     deallocate (w_stir)
+ 

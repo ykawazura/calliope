@@ -1,0 +1,164 @@
+{
+  "candidate_adoption": false,
+  "compiler": {
+    "command": "mpif90",
+    "flags": [
+      "-O2",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-fcheck=all",
+      "-ffpe-trap=invalid,zero,overflow",
+      "-ffree-line-length-none",
+      "-I.",
+      "ifrk_density_spectral.F90",
+      "-o",
+      "ifrk_density_spectral"
+    ]
+  },
+  "density_source": "src/model/SRMHD_COMP_ISOTH/advance.F90",
+  "density_source_include_sha256": "3e12ef34c69227490afabbabe7b4f8364ef843c38e9fcdd602c76ab2da392a87",
+  "density_source_sha256": "50902cf58c6eadf94c74db61b46d8998103e8bfaa0995a1f3f18475fe500ce1e",
+  "design": {
+    "DFT_roundtrip_metric": "Maximum absolute error of startup constant2/cos3/cos8 and each raw initial log-state forward+inverse only; excludes density/RHS magnitude.",
+    "N": 16,
+    "T": 1.0,
+    "case_count": 58,
+    "control_profiles": [
+      {
+        "id": 0,
+        "mean_D": 2.0,
+        "modes": [],
+        "name": "uniform"
+      }
+    ],
+    "controls": [
+      {
+        "method": 0,
+        "nstep": 16,
+        "profile": 0,
+        "rate": 128.0
+      },
+      {
+        "method": 0,
+        "nstep": 16,
+        "profile": 3,
+        "rate": 0.0
+      },
+      {
+        "method": 1,
+        "nstep": 16,
+        "profile": 0,
+        "rate": 128.0
+      },
+      {
+        "method": 1,
+        "nstep": 16,
+        "profile": 3,
+        "rate": 0.0
+      }
+    ],
+    "exact_positive_bound": ".3 for profiles1..3 at all real x/t>=0; uniform2. Spectral hyper operator is not generally positivity preserving.",
+    "integrity_factor": 4096,
+    "limitations": [
+      "Exploratory source-kernel scalar diagnostic, not N64 MHD cause identification.",
+      "Direct half-complex DFT shims replace P3DFFT; actual FFT library, pencil/MPI transpose/layout and OpenMP parallel paths are not tested.",
+      "No primitive recovery, closure, forcing, RJD, momentum or magnetic coupling.",
+      "Own log and split equations have distinct exact oracles; their difference is not temporal error.",
+      "Finite hyperdiffusion is not generally positivity preserving; only selected analytic initial data have a proved positive exact trajectory.",
+      "Source-method non-fast diagnostic is not a production binary bit comparison.",
+      "No finite-step exact mass, native MHD third-order, long-driven4% resolution or production adoption claim."
+    ],
+    "log_baseline_nstep": 128,
+    "mass_convention": "M0/Mfinal and mass_change are discrete mean D=sum(D)/16, not domain integral. semimass scale=max(1,sumabs(D*Ls)+sumabs(D*N_passed)).",
+    "nsteps": [
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "order_classification": "All errors, mass changes and p reported-only; no new split order or accuracy gate.",
+    "planned_steps": 25312,
+    "profiles": [
+      {
+        "id": 1,
+        "mean_D": 1.0,
+        "modes": [
+          [
+            1,
+            0.7
+          ]
+        ],
+        "name": "lowcos"
+      },
+      {
+        "id": 2,
+        "mean_D": 1.0,
+        "modes": [
+          [
+            7,
+            0.7
+          ]
+        ],
+        "name": "nearNyquist"
+      },
+      {
+        "id": 3,
+        "mean_D": 1.0,
+        "modes": [
+          [
+            2,
+            0.4
+          ],
+          [
+            8,
+            0.3
+          ]
+        ],
+        "name": "mixedNyquist"
+      }
+    ],
+    "rate_symbol": "lambda_max*(abs(k)/8)^8; actual production imp/correction use dcoef=0,dcoef_h=lambda_max,nexp=4,k2_max=64",
+    "rates": [
+      1.0,
+      128.0
+    ],
+    "resolution_factor": 4096,
+    "resolution_screen": "4096*eps*nstep*(1+lambda_max*T)*max(1,maxabs(s0),maxabs(exact_own_s)); pragmatic screen not a rigorous roundoff/recovery bound",
+    "selfconjugate_imag_metric": "Max absolute imag of current/all-stage Fourier state and passed explicit RHS at k=0,8 only; not interior Fourier imag. DFT shim represents endpoint sine exactly zero and retains Nyquist amplitude.",
+    "stop_rule": "One compile/native only; first invalid or nonpositive stage/input/process failure stops; preserve partials/unattempted cases; no retry/resume/clip/floor/mass repair/parameter tuning."
+  },
+  "job_cap": {
+    "MHD_native_max": 0,
+    "compile_max": 1,
+    "core_h_upper": "1/3",
+    "h_rt_s": 300,
+    "hosts": 1,
+    "native_max": 1,
+    "points_upper": 0.001,
+    "resource": "cpu_4",
+    "slots": 4,
+    "workflow_s": 240
+  },
+  "native_source": "tests/SRMHD_COMP_ISOTH/stages/ifrk_density_spectral.F90",
+  "native_source_sha256": "5497138b5b3b5c267b6472b58428364505e5ba5b8c25b81c03b27a852aa6aac8",
+  "new_MHD_solver_runs": 0,
+  "old_source": "src/advance_common.F90",
+  "old_source_include_sha256": "85154589c7945f6eb4c18a89afa23f92e523c03a1d6ae32e3fceb2b6d36cfadc",
+  "old_source_sha256": "c8c4cea905fa11df5fb06bbe188c72397d3cac5988325af4de40a297f0d0a9c2",
+  "output": "tests/SRMHD_COMP_ISOTH/runs/ifrk_density_spectral_20261214",
+  "remote_root": "/gs/bs/tgh-26IDS/ua07691/calliope_srmhd_ifrk_density_spectral_20261214",
+  "runtime_source_paths": [
+    "src/advance_common.F90",
+    "src/model/SRMHD_COMP_ISOTH/advance.F90",
+    "tests/SRMHD_COMP_ISOTH/stages/ifrk_density_spectral.F90",
+    "tests/SRMHD_COMP_ISOTH/stages/ifrk_density_spectral.py",
+    "tests/SRMHD_COMP_ISOTH/stages/ifrk_density_spectral_spec.json",
+    "tests/SRMHD_COMP_ISOTH/stages/test_ifrk_density_spectral.py",
+    "tests/SRMHD_COMP_ISOTH/stages/job-ifrk-density-spectral.sh"
+  ],
+  "schema": "srmhd-ifrk-density-spectral-design-v1"
+}

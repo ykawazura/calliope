@@ -1,0 +1,7 @@
+{
+  "data_sha256": "24d29e8267b90433a2dfde34366c2940f8a6efa25b05b01ff8fbab7b666549db",
+  "source_sha256": {
+    "runs/research_srmhd_strang_fresh16_20261216/job9839214_capture/results/log16/conservation.dat": "6cbd9de4cfb8fb4f85b679e51a8e912536932a29a1cfd244570a0fcd029c275c",
+    "runs/research_srmhd_strang_fresh16_20261216/job9839214_capture/results/strang16/conservation.dat": "1b1d63dce433892a2278821b12d5d282199372f4cce528aa06b9ed0a4057884d"
+  }
+}
