@@ -74,6 +74,19 @@ SRC_MHD_COMP_ISOTH = \
 			$(MODEL_DIR)/io.F90 $(MODEL_DIR)/diagnostics.F90 \
 			$(MODEL_DIR)/advance.F90 calliope.F90
 
+### List of files for 'SRMHD_COMP_ISOTH'
+SRC_SRMHD_COMP_ISOTH = \
+			time_stamp.F90 file.F90 \
+			$(MODEL_DIR)/params.F90 mp.F90 mpiio.F90 \
+			terminate.F90 grid.F90 time.F90 utils.F90 dealias.F90 \
+			shearing_box.F90 \
+			$(MODEL_DIR)/srmhd_recovery.F90 $(MODEL_DIR)/srmhd_util.F90 \
+			$(MODEL_DIR)/fields.F90 $(MODEL_DIR)/srmhd_reg.F90 \
+			$(MODEL_DIR)/force.F90 \
+			$(MODEL_DIR)/$(MODEL)_specific.F90 \
+			$(MODEL_DIR)/io.F90 $(MODEL_DIR)/diagnostics.F90 \
+			$(MODEL_DIR)/advance.F90 calliope.F90
+
 ### List of files for 'MHD_COMP_ADIAB'
 SRC_MHD_COMP_ADIAB = \
 			time_stamp.F90 file.F90 \

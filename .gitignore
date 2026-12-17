@@ -19,3 +19,4 @@ restart?*
 
 /runs/
 tests/MHD_COMP_ISOTH/runs/
+tests/SRMHD_COMP_ISOTH/runs/
