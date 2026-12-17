@@ -1,0 +1,792 @@
+diff --git a/src/model/SRMHD_COMP_ISOTH/SRMHD_COMP_ISOTH_specific.F90 b/src/model/SRMHD_COMP_ISOTH/SRMHD_COMP_ISOTH_specific.F90
+index 40ee93193f674d53c9eb48872bb5cf575d30c5ce..a718c3a7d74bb0912b2336044bf0591fd026705e 100644
+--- a/src/model/SRMHD_COMP_ISOTH/SRMHD_COMP_ISOTH_specific.F90
++++ b/src/model/SRMHD_COMP_ISOTH/SRMHD_COMP_ISOTH_specific.F90
+@@ -2,8 +2,9 @@
+ !> @author  YK
+ !! @date    2 Dec 2026
+ !! @brief   Model specific subroutines of
+-!!          SRMHD_COMP_ISOTH. Momentum forcing is transverse
+-!!          to the z axis; the shearing box is unsupported.
++!!          SRMHD_COMP_ISOTH. v1 supports neither
++!!          forcing (driven = T) nor the shearing box
++!!          (shear = T); both stop the run here.
+ !-----------------------------------------------!
+ module model_specific
+   use force_common
+@@ -20,7 +21,7 @@ contains
+ !! @brief   Initialize model specific subroutines
+ !-----------------------------------------------!
+   subroutine init_model_specific
+-    use force, only: init_force, alloc_force, init_srmhd_force
++    use force, only: init_force, alloc_force
+     use shearing_box, only: init_shearing_time
+     use params, only: shear
+     use srmhd_util, only: init_srmhd_util, abort_run
+@@ -31,7 +32,7 @@ contains
+     call alloc_force
+     call init_srmhd_util
+
+-    call init_srmhd_force
++    if(driven) call abort_run('SRMHD_COMP_ISOTH: driven = T (forcing) is not supported in v1')
+     if(shear)  call abort_run('SRMHD_COMP_ISOTH: shear = T (shearing box) is not supported in v1')
+
+   end subroutine init_model_specific
+diff --git a/src/model/SRMHD_COMP_ISOTH/advance.F90 b/src/model/SRMHD_COMP_ISOTH/advance.F90
+index 17702d1ba37b9f0dc7d285f7874725a0e02a49a0..1d2612d05310f12d49fb1d9bc56cb1751eb00114 100644
+--- a/src/model/SRMHD_COMP_ISOTH/advance.F90
++++ b/src/model/SRMHD_COMP_ISOTH/advance.F90
+@@ -11,16 +11,15 @@ include "../../advance_common.F90"
+ !! State u = (ln D, S, B) (Fourier). Recovery U = (D, S, B) -> (rho, v, W) at every point
+ !! (srmhd_recovery.F90); h = 1 + 4 Theta, Z = h D W, E = -v x B = B x v.
+ !!   d ln D/dt = -div_N(D v)/D
+-!!   dS/dt     = -div_N T + f + q W v,  T^ij = Z v^i v^j - E^i E^j - B^i B^j + delta^ij [Theta rho + (E^2 + B^2)/2]
++!!   dS/dt     = -div_N T + q W v,  T^ij = Z v^i v^j - E^i E^j - B^i B^j + delta^ij [Theta rho + (E^2 + B^2)/2]
+ !!   dB/dt     = -curl_N E
+-!! The heat bath is comoving: nabla_mu T^{mu nu} = q u^nu + F^nu,
+-!! F^nu = (v.f, f) is mechanical forcing and q = -Theta u^mu d_mu rho keeps Theta constant.
++!! The heat bath is comoving, nabla_mu T^{mu nu} = q u^nu, q = -Theta u^mu d_mu rho (keeps Theta constant).
+ !! q is closed at every point from rho = rho(D, S, B) (implicit function theorem, drho_dU_point):
+ !!   q [1 + Theta W^2 v.rho_S] = -Theta W [rho_D Ddot + rho_S.R + rho_B.Bdot + v.grad_N rho],
+-!!   Ddot = -div_N(D v), R = -div_N T + f, Bdot = -curl_N E (each with the filter of its equation).
++!!   Ddot = -div_N(D v), R = -div_N T, Bdot = -curl_N E (each with the filter of its equation).
+ !! The closure uses q W v in real space, while S evolves with the filter applied to F(q W v); the
+ !! difference is at the aliasing level and enters the budget residual (budget.dat, res_N).
+-!! Lab-frame energy (diagnostic only): E = Z - Theta D/W + (E^2 + B^2)/2, dE/dt + div S = q W + v.f.
++!! Lab-frame energy (diagnostic only): E = Z - Theta D/W + (E^2 + B^2)/2, dE/dt + div S = q W.
+ !!
+ !! FFTs per stage: btran 7 (state), ftran 13 (D v, rho, T, E), btran 10 (div_N(D v), grad_N rho, R,
+ !! Bdot), ftran 4 (d ln D/dt, q W v): 34.
+@@ -74,12 +73,6 @@ module advance
+   integer  :: dcoef_exp(nfields)
+   logical  :: dissip_on
+   real(r8) :: kd2_max
+-  ! Experimental semidiscrete density diffusion: retain the log IF and add only L(D)/D - L(ln D).
+-  ! The log equation is not exactly mass conservative at finite RK timestep; no density filter is allowed.
+-  logical :: density_split_mode = .false., density_split_active = .false.
+-  real(r8), allocatable :: density_correction_r(:,:,:)
+-  complex(r8), allocatable :: density_correction_k(:,:,:)
+-  real(r8) :: bgt_density(2) = 0.d0 ! RK-averaged correction mass/energy, already included in bgt(1)/bgt(3)
+
+   integer :: cfl_unit, cons_unit, budget_unit, reg_unit
+   logical :: cons_on, cons_every
+@@ -96,7 +89,7 @@ module advance
+   logical  :: mass0_set = .false.
+
+   ! budget: dMdt_N, dMdt_diss, eps_N, int qW, eps_diss, int qW v (3)
+-  integer, parameter :: nbgt = 15 ! 9:10 reg; 11:15 force direct/work/momentum (driven only)
++  integer, parameter :: nbgt = 10 ! 9:10 eps_reg, dMdt_reg (reg_on only)
+   real(r8) :: bgt(nbgt) = 0.d0, t_bgt = 0.d0, dt_bgt = 0.d0
+   logical  :: bgt_pending = .false.
+   real(r8) :: qW_int = 0.d0, qWv_int(3) = 0.d0
+@@ -122,7 +115,6 @@ contains
+     use shearing_box, only: tsc
+     use advance_common, only: eSSPIFRK1, eSSPIFRK2, eSSPIFRK3
+     use srmhd_util, only: tmr_on, tmr_off, itmr_step, itmr_budget
+-    use force, only: driven, sample_force, update_force, fmx, fmy, fmz, fmx_old, fmy_old, fmz_old
+     implicit none
+     real(r8) :: imp0(nfields), imp1(nfields), imp2(nfields), imp3(nfields)
+     complex(r8) :: ut
+@@ -138,8 +130,6 @@ contains
+
+     call pack_state(u0)
+
+-    if(driven) call sample_force
+-
+     ! Stage 1: at (u0, tsc)
+     call get_nonlinear_terms(u0, 1)
+     if(budget) then
+@@ -167,13 +157,6 @@ contains
+     call apply_filter(u_tmp)
+
+     ! Stage 2: at (u1, tsc + 2/3 dt)
+-    if(driven) then
+-      ! Stage 1 has now accepted dt through its CFL check. Match the parent
+-      ! scheme: stages 2/3 share the 2dt/3 cache; only the OU state reaches dt.
+-      call update_force(2.d0/3.d0*dt)
+-      call sample_force
+-      call update_force(1.d0/3.d0*dt)
+-    endif
+     call get_nonlinear_terms(u_tmp, 2)
+     if(budget) then
+       call tmr_on(itmr_budget)
+@@ -232,12 +215,6 @@ contains
+      by_old = by
+      bz_old = bz
+
+-    if(driven) then
+-      fmx_old = fmx
+-      fmy_old = fmy
+-      fmz_old = fmz
+-    endif
+-
+     call apply_filter(u_new)
+     call unpack_state(u_new)
+
+@@ -273,27 +250,14 @@ contains
+     use params, only: filter_lnD, filter_mom, filter_mag
+     use params, only: nu, nu_h, nu_h_exp, eta, eta_h, eta_h_exp, lmd, lmd_h, lmd_h_exp
+     use params, only: reg_on
+-    use params, only: density_diffusion_form
+-    use force, only: driven
+     use dealias, only: filter
+     use mp, only: proc0, max_allreduce
+     use file, only: open_output_file
+-    use srmhd_util, only: kx_d, ky_d, kz_d, abort_run, is_nonfinite
++    use srmhd_util, only: kx_d, ky_d, kz_d, abort_run
+     use srmhd_reg, only: init_reg
+     implicit none
+     real(r8) :: kmx2, kmy2, kmz2
+-    integer :: i, j, k, nbase
+-
+-    density_split_mode = trim(density_diffusion_form) == 'split_D'
+-    if(density_split_mode .and. pruned) &
+-      call abort_run('SRMHD_COMP_ISOTH: split_D requires pruned = F and filter_lnD = F')
+-    if(density_split_mode) then
+-      if(filter_lnD) call abort_run('SRMHD_COMP_ISOTH: split_D requires filter_lnD = F')
+-      if(any(is_nonfinite((/lmd, lmd_h/)))) &
+-        call abort_run('SRMHD_COMP_ISOTH: split_D requires finite density diffusion coefficients')
+-      if(lmd < 0.d0 .or. lmd_h < 0.d0 .or. lmd_h_exp < 1) &
+-        call abort_run('SRMHD_COMP_ISOTH: split_D requires nonnegative density diffusion and exponent >= 1')
+-    endif
++    integer :: i, j, k
+
+     if(trim(time_step_scheme) /= 'eSSPIFRK3') &
+       call abort_run('SRMHD_COMP_ISOTH: time_step_scheme must be eSSPIFRK3')
+@@ -304,7 +268,7 @@ contains
+     if(s_abort > 7.d2) &
+       call abort_run('SRMHD_COMP_ISOTH: s_abort > 700 (exp(ln D) would overflow)')
+
+-    if(proc0 .and. .not. density_split_mode .and. (abs(lmd) > 0.d0 .or. abs(lmd_h) > 0.d0)) then
++    if(proc0 .and. (abs(lmd) > 0.d0 .or. abs(lmd_h) > 0.d0)) then
+       print *
+       print '(" SRMHD_COMP_ISOTH: WARNING: lmd or lmd_h /= 0 damps ln D (not D); M = int D changes")'
+       print *
+@@ -324,10 +288,6 @@ contains
+     dcoef_h  (ibx:ibz) = eta_h
+     dcoef_exp(ibx:ibz) = eta_h_exp
+     dissip_on = any(abs(dcoef) > 0.d0) .or. any(abs(dcoef_h) > 0.d0)
+-    density_split_active = density_split_mode .and. (abs(lmd) > 0.d0 .or. abs(lmd_h) > 0.d0)
+-    if(density_split_mode) bgt_density = 0.d0
+-    if(proc0 .and. density_split_mode) &
+-      print '(a)', ' SRMHD_COMP_ISOTH: experimental split_D; finite-step mass/positivity are not guaranteed'
+
+     ! k_N^2 = sum_d max k_d^2 over the modes kept by the filter of the momentum (as in the parent)
+     kmx2 = 0.d0
+@@ -393,36 +353,10 @@ contains
+                                 //'7:dEdt_actual 8:eps_N(=int dE/dU.dU/dt_N) 9:int qW 10:res_N(=8-9) 11:eps_diss ' &
+                                 //'12:err_t(=7-8-11) 13:dPxdt_actual 14:dPydt_actual 15:dPzdt_actual ' &
+                                 //'16:int qWvx 17:int qWvy 18:int qWvz 19:E_n 20:E_n+1'
+-        if(density_split_mode) then
+-          write(budget_unit, '(a)') '# _N includes the density correction (and any force/RJD); q excludes ' &
+-                                   //'numerical diffusion; alias = 10-work_force[-eps_reg]-eps_density_correction'
+-        elseif(driven) then
+-          write(budget_unit, '(a)') '# _N includes forcing and RJD; q includes forcing response; ' &
+-                                   //'alias residual = 10-work_force[-eps_reg]; diss: integrating-factor diffusion'
+-        else
+-          write(budget_unit, '(a)') '# _N: semi-discrete rate F^-1(M exp_terms); 10 is 0 in the continuum ' &
+-                                  //'(dE/dt + div S = qW) and measures aliasing; diss: integrating-factor diffusion'
+-        endif
++        write(budget_unit, '(a)') '# _N: semi-discrete rate F^-1(M exp_terms); 10 is 0 in the continuum ' &
++                                //'(dE/dt + div S = qW) and measures aliasing; diss: integrating-factor diffusion'
+         if(reg_on) write(budget_unit, '(a)') '# reg_on: 21:eps_reg(=int dE/dU.F^-1(M R)) ' &
+                                 //'22:dMdt_reg(=int D F^-1(M R_lnD)); R: regularization terms, included in 4 and 8'
+-        if(driven) then
+-          if(reg_on) then
+-            write(budget_unit, '(a)') '# driven: 23:eps_force_direct 24:work_force 25:int fx 26:int fy 27:int fz'
+-          else
+-            write(budget_unit, '(a)') '# driven: 21:eps_force_direct 22:work_force 23:int fx 24:int fy 25:int fz'
+-          endif
+-          write(budget_unit, '(a)') '# force rates use F^-1(M_mom f): eps_force_direct=int E_S.f, ' &
+-                                   //'work_force=int v.f; 8 already includes force and RJD (do not add them twice)'
+-        endif
+-        if(density_split_mode) then
+-          nbase = 20
+-          if(reg_on) nbase = nbase + 2
+-          if(driven) nbase = nbase + 5
+-          write(budget_unit, '(a,i0,a,i0,a)') '# split_D: ', nbase + 1, ':dMdt_density_correction ', &
+-              nbase + 2, ':eps_density_correction (included in 4/8/10; do not add twice)'
+-          write(budget_unit, '(a)') '# 5/11 retain log integrating-factor diffusion; sum IF and correction ' &
+-                                   //'to obtain the new semidiscrete diffusion; err_M/err_t are finite-step residuals'
+-        endif
+       endif
+
+       if(reg_on) then
+@@ -460,7 +394,6 @@ contains
+     use srmhd_util, only: is_nonfinite, abort_run, tmr_on, tmr_off, itmr_rec, itmr_q, itmr_diag
+     use srmhd_recovery, only: eos_enthalpy, recover_point, drho_dU_point, rec_ok
+     use srmhd_reg, only: reg_rhs, dt_reg, reg_active, reg_terms, reg_nu_max, reg_frac, reg_rlnd_max
+-    use force, only: driven, fmx, fmy, fmz
+     implicit none
+     complex(r8), intent(in) :: u(ikx_st:ikx_en, ikz_st:ikz_en, iky_st:iky_en, nfields)
+     integer, intent(in) :: istage
+@@ -656,14 +589,6 @@ contains
+           nlS(2) = -zi*(kxd*fk(if_txy) + kyd*fk(if_tyy) + kzd*fk(if_tyz))
+           nlS(3) = -zi*(kxd*fk(if_txz) + kyd*fk(if_tyz) + kzd*fk(if_tzz))
+
+-          ! Add before forming R for the closure: the isothermal heat bath
+-          ! must respond to momentum forcing as well as to the fluxes.
+-          if(driven) then
+-            nlS(1) = nlS(1) + fmx(i,k,j)
+-            nlS(2) = nlS(2) + fmy(i,k,j)
+-            nlS(3) = nlS(3) + fmz(i,k,j)
+-          endif
+-
+           nlB(1) = -zi*(kyd*fk(if_ez) - kzd*fk(if_ey))
+           nlB(2) = -zi*(kzd*fk(if_ex) - kxd*fk(if_ez))
+           nlB(3) = -zi*(kxd*fk(if_ey) - kyd*fk(if_ex))
+@@ -765,10 +690,6 @@ contains
+       endif
+     endif
+
+-    ! 8c. Numerical density correction only, after the ideal heat-bath closure and RJD.
+-    ! The IF still contains L(ln D); adding L(D)/D again would double count it.
+-    if(density_split_active) call add_density_diffusion_correction(u, istage)
+-
+     ! 9. Exchange with the heat bath: int q W and int q W v (for budget.dat)
+     if(budget) then
+       sums(1) = sum(q_r*lor_r)
+@@ -785,126 +706,6 @@ contains
+   end subroutine get_nonlinear_terms
+
+
+-!-----------------------------------------------!
+-!> Density-only numerical correction. L uses exactly the full-k symbol of the
+-!! log integrating factor, including Nyquist modes. No filter or mass repair.
+-!! f_r(:,:,:,1) and g_r(:,:,:,1) are scratch after the closure and RJD.
+-!-----------------------------------------------!
+-  subroutine add_density_diffusion_correction(u, istage)
+-    use grid, only: nlx, nly, nlz, kx, ky, kz, k2_max
+-    use grid, only: ikx_st, iky_st, ikz_st, ikx_en, iky_en, ikz_en
+-    use grid, only: ilx_st, ily_st, ilz_st, ilx_en, ily_en, ilz_en
+-    use mp, only: proc0, sum_allreduce
+-    use time_stamp, only: put_time_stamp, timer_fft
+-    use srmhd_util, only: is_nonfinite
+-    implicit none
+-    complex(r8), intent(in) :: u(ikx_st:ikx_en, ikz_st:ikz_en, iky_st:iky_en, nfields)
+-    integer, intent(in) :: istage
+-    real(r8) :: rn, k2r, rate
+-    integer :: i, j, k, nfail
+-
+-    rn = 1.d0/(dble(nlx)*dble(nly)*dble(nlz))
+-    f_r(:,:,:,1) = D_r ! forward transform may overwrite its real input
+-    if(proc0) call put_time_stamp(timer_fft)
+-    call p3dfft_ftran_r2c(f_r(:,:,:,1), density_correction_k, 'fft')
+-    if(proc0) call put_time_stamp(timer_fft)
+-    !$omp parallel do private(i, k, k2r, rate) schedule(static)
+-    do j = iky_st, iky_en
+-      do k = ikz_st, ikz_en
+-        do i = ikx_st, ikx_en
+-          k2r = (kx(i)**2 + ky(j)**2 + kz(k)**2)/k2_max
+-          rate = dcoef(ilnD)*k2r + dcoef_h(ilnD)*k2r**dcoef_exp(ilnD)
+-          density_correction_k(i,k,j) = -rate*rn*density_correction_k(i,k,j)
+-        enddo
+-      enddo
+-    enddo
+-    !$omp end parallel do
+-    if(proc0) call put_time_stamp(timer_fft)
+-    call p3dfft_btran_c2r(density_correction_k, density_correction_r, 'tff')
+-    if(proc0) call put_time_stamp(timer_fft)
+-
+-    !$omp parallel do private(i, k, k2r, rate) schedule(static)
+-    do j = iky_st, iky_en
+-      do k = ikz_st, ikz_en
+-        do i = ikx_st, ikx_en
+-          k2r = (kx(i)**2 + ky(j)**2 + kz(k)**2)/k2_max
+-          rate = dcoef(ilnD)*k2r + dcoef_h(ilnD)*k2r**dcoef_exp(ilnD)
+-          density_correction_k(i,k,j) = -rate*u(i,k,j,ilnD)
+-        enddo
+-      enddo
+-    enddo
+-    !$omp end parallel do
+-    if(proc0) call put_time_stamp(timer_fft)
+-    call p3dfft_btran_c2r(density_correction_k, g_r(:,:,:,1), 'tff')
+-    if(proc0) call put_time_stamp(timer_fft)
+-
+-    !$omp parallel do private(j, k) schedule(static)
+-    do i = ilx_st, ilx_en
+-      do k = ilz_st, ilz_en
+-        do j = ily_st, ily_en
+-          density_correction_r(j,k,i) = density_correction_r(j,k,i)/D_r(j,k,i) - g_r(j,k,i,1)
+-        enddo
+-      enddo
+-    enddo
+-    !$omp end parallel do
+-    nfail = count(is_nonfinite(density_correction_r))
+-    call sum_allreduce(nfail)
+-    if(nfail > 0) call report_density_diffusion_failures(istage, nfail)
+-
+-    f_r(:,:,:,1) = density_correction_r ! keep the real correction for failure diagnostics
+-    if(proc0) call put_time_stamp(timer_fft)
+-    call p3dfft_ftran_r2c(f_r(:,:,:,1), density_correction_k, 'fft')
+-    if(proc0) call put_time_stamp(timer_fft)
+-    density_correction_k = rn*density_correction_k
+-    exp_terms(:,:,:,ilnD) = exp_terms(:,:,:,ilnD) + density_correction_k
+-
+-  end subroutine add_density_diffusion_correction
+-
+-
+-!-----------------------------------------------!
+-!> Record nonfinite corrections and stop; never replace a state or correction.
+-!-----------------------------------------------!
+-  subroutine report_density_diffusion_failures(istage, nfail_tot)
+-    use grid, only: xx, yy, zz
+-    use grid, only: ilx_st, ily_st, ilz_st, ilx_en, ily_en, ilz_en
+-    use mp, only: proc_id, barrier
+-    use time, only: tt
+-    use srmhd_util, only: abort_run, is_nonfinite
+-    implicit none
+-    integer, intent(in) :: istage, nfail_tot
+-    character(len=64) :: fn
+-    character(len=256) :: msg
+-    integer :: i, j, k, nloc, nw, ufail
+-
+-    nloc = count(is_nonfinite(density_correction_r))
+-    if(nloc > 0) then
+-      write(fn, '("density_diffusion_fail_p", i6.6, ".dat")') proc_id
+-      open(newunit=ufail, file=trim(fn), status='replace', action='write')
+-      write(ufail, '(a)') '# step t stage ix iy iz x y z D lnD correction'
+-      nw = 0
+-      do i = ilx_st, ilx_en
+-        do k = ilz_st, ilz_en
+-          do j = ily_st, ily_en
+-            if(is_nonfinite(density_correction_r(j,k,i))) then
+-              nw = nw + 1
+-              if(nw <= 100) write(ufail, '(i10,es24.16,i4,3i7,6es24.16)') &
+-                  istep_adv + 1, tt, istage, i, j, k, xx(i), yy(j), zz(k), &
+-                  D_r(j,k,i), w_r(j,k,i,ilnD), density_correction_r(j,k,i)
+-            endif
+-          enddo
+-        enddo
+-      enddo
+-      write(ufail, '(a,i10)') '# failures on this rank: ', nloc
+-      close(ufail)
+-    endif
+-    call barrier
+-    write(msg, '(a,i12,a,i10,a,i2,a)') 'nonfinite density diffusion at ', nfail_tot, &
+-        ' points (step ', istep_adv + 1, ', stage ', istage, '); see density_diffusion_fail_p*.dat'
+-    call abort_run(trim(msg))
+-
+-  end subroutine report_density_diffusion_failures
+-
+-
+ !-----------------------------------------------!
+ !> @author  YK
+ !! @date    2 Dec 2026
+@@ -1082,19 +883,16 @@ contains
+     implicit none
+     real(r8), intent(out) :: mon(nmon), ext(nexm)
+     real(r8) :: sm(16), h, ncell, dV, Dp, Wp, rhop, vv(3), Sv(3), Bv(3), v2, B2, vB
+-    real(r8) :: B_line(3), B_plane(3)
+     integer :: i, j, k
+
+     h = eos_enthalpy(theta)
+     sm  = 0.d0
+     ext = -huge(1.d0)
+
+-    !$omp parallel do private(j, k, Dp, Wp, rhop, vv, Sv, Bv, v2, B2, vB, B_line, B_plane) &
++    !$omp parallel do private(j, k, Dp, Wp, rhop, vv, Sv, Bv, v2, B2, vB) &
+     !$omp reduction(+:sm) reduction(max:ext) schedule(static)
+     do i = ilx_st, ilx_en
+-      B_plane = 0.d0
+       do k = ilz_st, ilz_en
+-        B_line = 0.d0
+         do j = ily_st, ily_en
+           Dp   = D_r  (j,k,i)
+           Wp   = lor_r  (j,k,i)
+@@ -1116,9 +914,7 @@ contains
+           sm(10)    = sm(10) + B2/(Wp*Wp) + vB*vB
+           sm(11)    = sm(11) + v2
+           sm(12)    = sm(12) + Wp*Wp*v2
+-          ! Sum by line and plane to limit roundoff in EBm before forming
+-          ! the difference EdB = EB - EBm.
+-          B_line    = B_line + Bv
++          sm(13:15) = sm(13:15) + Bv
+           sm(16)    = sm(16) + dble(nit_r(j,k,i))
+
+           ext(1) = max(ext(1),  rhop)
+@@ -1129,9 +925,7 @@ contains
+           ext(6) = max(ext(6),  sqrt(v2))
+           ext(7) = max(ext(7),  dble(nit_r(j,k,i)))
+         enddo
+-        B_plane = B_plane + B_line
+       enddo
+-      sm(13:15) = sm(13:15) + B_plane
+     enddo
+     !$omp end parallel do
+
+@@ -1280,12 +1074,10 @@ contains
+     use time_stamp, only: put_time_stamp, timer_fft
+     use srmhd_recovery, only: dE_dU_point
+     use srmhd_reg, only: reg_active, reg_r, reg_real_terms
+-    use force, only: driven, fmx, fmy, fmz
+     implicit none
+     integer, intent(in) :: istage
+     complex(r8), intent(in) :: u(ikx_st:ikx_en, ikz_st:ikz_en, iky_st:iky_en, nfields)
+-    real(r8) :: loc(nbgt), sm(4), sr(2), sf(5), density_rates(2)
+-    real(r8) :: k2r, ff, Dp, Wp, rhop, vv(3), Bv(3), eD, eS(3), eB(3)
++    real(r8) :: loc(nbgt), sm(4), sr(2), k2r, ff, Dp, Wp, rhop, vv(3), Bv(3), eD, eS(3), eB(3)
+     integer :: i, j, k, n
+
+     ! dU/dt_N = F^-1(M exp_terms) into g_r(:,:,:,1:7) (g is free after get_nonlinear_terms)
+@@ -1396,108 +1188,16 @@ contains
+       loc(10) = sr(2)   ! dM/dt_reg
+     endif
+
+-    loc(11:15) = 0.d0
+-    if(driven) then
+-      ! Three scratch planes remain after the old budget has been reduced.
+-      ! The same momentum mask enters the equation, closure and force work.
+-      !$omp parallel do private(i,k,ff) schedule(static)
+-      do j = iky_st, iky_en
+-        do k = ikz_st, ikz_en
+-          do i = ikx_st, ikx_en
+-            ff = merge(filter(i,k,j), 1.d0, filt_on(isx))
+-            g(i,k,j,8)  = ff*fmx(i,k,j)
+-            g(i,k,j,9)  = ff*fmy(i,k,j)
+-            g(i,k,j,10) = ff*fmz(i,k,j)
+-          enddo
+-        enddo
+-      enddo
+-      !$omp end parallel do
+-      if(proc0) call put_time_stamp(timer_fft)
+-      do n = 8, 10
+-        call p3dfft_btran_c2r(g(:,:,:,n), g_r(:,:,:,n), 'tff')
+-      enddo
+-      if(proc0) call put_time_stamp(timer_fft)
+-      sf = 0.d0
+-      !$omp parallel do private(j,k,Wp,rhop,vv,Bv,eD,eS,eB) reduction(+:sf) schedule(static)
+-      do i = ilx_st, ilx_en
+-        do k = ilz_st, ilz_en
+-          do j = ily_st, ily_en
+-            Wp = lor_r(j,k,i)
+-            rhop = rho_r(j,k,i)
+-            vv = (/vx_r(j,k,i), vy_r(j,k,i), vz_r(j,k,i)/)
+-            Bv = w_r(j,k,i,ibx:ibz)
+-            call dE_dU_point(theta, rhop, vv, Bv, Wp, eD, eS, eB)
+-            sf(1) = sf(1) + eS(1)*g_r(j,k,i,8) + eS(2)*g_r(j,k,i,9) + eS(3)*g_r(j,k,i,10)
+-            sf(2) = sf(2) + vv(1)*g_r(j,k,i,8) + vv(2)*g_r(j,k,i,9) + vv(3)*g_r(j,k,i,10)
+-            sf(3:5) = sf(3:5) + g_r(j,k,i,8:10)
+-          enddo
+-        enddo
+-      enddo
+-      !$omp end parallel do
+-      call sum_allreduce(sf)
+-      loc(11:15) = sf*dlx*dly*dlz
+-    endif
+-
+     if(istage == 1) then
+       t_bgt  = tt
+       dt_bgt = dt
+     endif
+-    ! Retain the old ten-entry accumulation, including its undriven shape.
+-    bgt(1:10) = bgt(1:10) + b_rk(istage)*loc(1:10)
+-    if(driven) bgt(11:15) = bgt(11:15) + b_rk(istage)*loc(11:15)
+-    if(density_split_mode) then
+-      call density_diffusion_budget(density_rates)
+-      bgt_density = bgt_density + b_rk(istage)*density_rates
+-    endif
++    bgt = bgt + b_rk(istage)*loc
+     if(istage == 3) bgt_pending = .true.
+
+   end subroutine stage_budget
+
+
+-!-----------------------------------------------!
+-!> Budget the actual applied correction after its FFT roundtrip. It is already
+-!! in the nonlinear budget; these two diagnostics are not extra source terms.
+-!-----------------------------------------------!
+-  subroutine density_diffusion_budget(rates)
+-    use grid, only: dlx, dly, dlz
+-    use grid, only: ilx_st, ily_st, ilz_st, ilx_en, ily_en, ilz_en
+-    use params, only: theta
+-    use mp, only: proc0, sum_allreduce
+-    use time_stamp, only: put_time_stamp, timer_fft
+-    use srmhd_recovery, only: dE_dU_point
+-    implicit none
+-    real(r8), intent(out) :: rates(2)
+-    real(r8) :: Dp, Wp, rhop, vv(3), Bv(3), eD, eS(3), eB(3)
+-    integer :: i, j, k
+-
+-    rates = 0.d0
+-    if(.not. density_split_active) return
+-    f(:,:,:,1) = density_correction_k ! btran destroys its input; keep the applied Fourier term intact
+-    if(proc0) call put_time_stamp(timer_fft)
+-    call p3dfft_btran_c2r(f(:,:,:,1), f_r(:,:,:,1), 'tff')
+-    if(proc0) call put_time_stamp(timer_fft)
+-    !$omp parallel do private(j, k, Dp, Wp, rhop, vv, Bv, eD, eS, eB) reduction(+:rates) schedule(static)
+-    do i = ilx_st, ilx_en
+-      do k = ilz_st, ilz_en
+-        do j = ily_st, ily_en
+-          Dp = D_r(j,k,i)
+-          Wp = lor_r(j,k,i)
+-          rhop = rho_r(j,k,i)
+-          vv = (/vx_r(j,k,i), vy_r(j,k,i), vz_r(j,k,i)/)
+-          Bv = w_r(j,k,i,ibx:ibz)
+-          call dE_dU_point(theta, rhop, vv, Bv, Wp, eD, eS, eB)
+-          rates(1) = rates(1) + Dp*f_r(j,k,i,1)
+-          rates(2) = rates(2) + Dp*eD*f_r(j,k,i,1)
+-        enddo
+-      enddo
+-    enddo
+-    !$omp end parallel do
+-    call sum_allreduce(rates)
+-    rates = rates*dlx*dly*dlz
+-
+-  end subroutine density_diffusion_budget
+-
+-
+ !-----------------------------------------------!
+ !> @author  YK
+ !! @date    2 Dec 2026
+@@ -1507,44 +1207,16 @@ contains
+ !-----------------------------------------------!
+   subroutine write_budget(mon_next)
+     use params, only: reg_on
+-    use force, only: driven
+     use mp, only: proc0
+     implicit none
+     real(r8), intent(in) :: mon_next(nmon)
+-    real(r8) :: dMa, dEa, dPa(3), row(29)
+-    integer :: nwrite
++    real(r8) :: dMa, dEa, dPa(3)
+
+     if(proc0) then
+       dMa = (mon_next(imon_M) - mon_n(imon_M))/dt_bgt
+       dEa = (mon_next(imon_E) - mon_n(imon_E))/dt_bgt
+       dPa = (mon_next(imon_px:imon_pz) - mon_n(imon_px:imon_pz))/dt_bgt
+-      if(density_split_mode) then
+-        row(1:20) = (/t_bgt, dt_bgt, dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+-            dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+-            dPa, bgt(6:8), mon_n(imon_E), mon_next(imon_E)/)
+-        nwrite = 20
+-        if(reg_on) then
+-          row(nwrite+1:nwrite+2) = bgt(9:10)
+-          nwrite = nwrite + 2
+-        endif
+-        if(driven) then
+-          row(nwrite+1:nwrite+5) = bgt(11:15)
+-          nwrite = nwrite + 5
+-        endif
+-        row(nwrite+1:nwrite+2) = bgt_density
+-        nwrite = nwrite + 2
+-        write(unit=budget_unit, fmt="(100es26.17e3)") row(1:nwrite)
+-      elseif(driven .and. reg_on) then
+-        write (unit=budget_unit, fmt="(100es26.17e3)") t_bgt, dt_bgt, &
+-              dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+-              dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+-              dPa, bgt(6:8), mon_n(imon_E), mon_next(imon_E), bgt(9:15)
+-      elseif(driven) then
+-        write (unit=budget_unit, fmt="(100es26.17e3)") t_bgt, dt_bgt, &
+-              dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+-              dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+-              dPa, bgt(6:8), mon_n(imon_E), mon_next(imon_E), bgt(11:15)
+-      elseif(reg_on) then
++      if(reg_on) then
+         write (unit=budget_unit, fmt="(100es26.17e3)") t_bgt, dt_bgt, &
+               dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+               dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+@@ -1558,7 +1230,6 @@ contains
+       call flush(budget_unit)
+     endif
+     bgt = 0.d0
+-    if(density_split_mode) bgt_density = 0.d0
+     bgt_pending = .false.
+
+   end subroutine write_budget
+@@ -1689,12 +1360,6 @@ contains
+     allocate(st_r (ily_st:ily_en, ilz_st:ilz_en, ilx_st:ilx_en))
+     D_r = 0.d0; rho_r = 0.d0; vx_r = 0.d0; vy_r = 0.d0; vz_r = 0.d0; lor_r = 1.d0
+     y_r = 0.d0; res_r = 0.d0; q_r = 0.d0; den_r = 1.d0; nit_r = 0; st_r = 0
+-    if(density_split_active) then
+-      allocate(density_correction_r(ily_st:ily_en, ilz_st:ilz_en, ilx_st:ilx_en))
+-      allocate(density_correction_k(ikx_st:ikx_en, ikz_st:ikz_en, iky_st:iky_en))
+-      density_correction_r = 0.d0
+-      density_correction_k = (0.d0, 0.d0)
+-    endif
+
+   end subroutine allocate_advance
+
+@@ -1724,8 +1389,6 @@ contains
+     deallocate(u0, u_tmp, u_new, w, exp_terms, exp_terms0, f, g)
+     deallocate(w_r, f_r, g_r, rhs_r)
+     deallocate(D_r, rho_r, vx_r, vy_r, vz_r, lor_r, y_r, res_r, q_r, den_r, nit_r, st_r)
+-    if(allocated(density_correction_r)) deallocate(density_correction_r)
+-    if(allocated(density_correction_k)) deallocate(density_correction_k)
+
+   end subroutine deallocate_advance
+
+diff --git a/src/model/SRMHD_COMP_ISOTH/force.F90 b/src/model/SRMHD_COMP_ISOTH/force.F90
+index 7ccd4d1a1781f1cac18266574ce1c7d8b42fe46c..b325879cd774ad1d110f693db5da5749a8e2699e 100644
+--- a/src/model/SRMHD_COMP_ISOTH/force.F90
++++ b/src/model/SRMHD_COMP_ISOTH/force.F90
+@@ -6,9 +6,10 @@ include "../../force_common.F90"
+ !> @author  YK
+ !! @date    2 Dec 2026
+ !! @brief   Forcing setting specific to SRMHD_COMP_ISOTH
+-!!          'force_common' supplies the stochastic process.
+-!!          The model projects its momentum forcing onto
+-!!          the transverse polarization about the z axis.
++!!          (copied from MHD_COMP_ISOTH); 'force_common'
++!!          is inherited. v1 does not support driven = T
++!!          (init_model_specific stops the run); the arrays
++!!          are allocated so that the common modules link.
+ !-----------------------------------------------!
+ module force
+   use force_common
+@@ -43,103 +44,4 @@ contains
+     deallocate(src)
+   end subroutine alloc_force
+
+-
+-  ! Validate only the enabled path; old undriven inputs keep their semantics.
+-  subroutine init_srmhd_force
+-    use grid, only: nlx, nly, nlz
+-    use params, only: filter_mom
+-    use srmhd_util, only: abort_run, is_nonfinite
+-    implicit none
+-    integer :: i, j
+-    logical :: effective
+-
+-    if(.not. driven) return
+-    if(fix_power) call abort_run('SRMHD_COMP_ISOTH: fix_power is not supported; set forcing amplitudes explicitly')
+-    if(elsasser) call abort_run('SRMHD_COMP_ISOTH: Elsasser forcing is not supported; use mx/my/mz')
+-    if(any(is_nonfinite(kmin)) .or. any(is_nonfinite(kmax))) &
+-      call abort_run('SRMHD_COMP_ISOTH: nonfinite forcing wavenumber band')
+-    if(any(kmin < 0.d0) .or. any(kmax < kmin)) &
+-      call abort_run('SRMHD_COMP_ISOTH: require 0 <= kmin <= kmax in each direction')
+-    if(nfields <= 0 .or. nk_stir <= 0) call abort_run('SRMHD_COMP_ISOTH: driven forcing has no fields or modes')
+-    effective = .false.
+-    do i = 1, nfields
+-      select case(trim(field_names(i)))
+-      case('mx', 'my', 'mz')
+-      case default
+-        call abort_run('SRMHD_COMP_ISOTH: forced_fields must use mx, my or mz')
+-      end select
+-      do j = 1, i-1
+-        if(trim(field_names(i)) == trim(field_names(j))) &
+-          call abort_run('SRMHD_COMP_ISOTH: duplicate forced field')
+-      enddo
+-      if(is_nonfinite(amplitudes(i))) call abort_run('SRMHD_COMP_ISOTH: nonfinite forcing amplitude')
+-      if(amplitudes(i) < 0.d0) call abort_run('SRMHD_COMP_ISOTH: forcing amplitudes must be nonnegative')
+-      if(is_nonfinite(real(frequencies(i),r8)) .or. is_nonfinite(aimag(frequencies(i)))) &
+-        call abort_run('SRMHD_COMP_ISOTH: nonfinite forcing frequency')
+-      if(aimag(frequencies(i)) > 0.d0) &
+-        call abort_run('SRMHD_COMP_ISOTH: forcing frequency must have nonpositive imaginary part')
+-      if(amplitudes(i) == 0.d0) cycle
+-      do j = 1, nk_stir
+-        if(filter_mom) then
+-          if(3*abs(kx_stir(i,j)) >= 2*(nlx/2) .or. 3*abs(ky_stir(i,j)) >= 2*(nly/2) .or. &
+-             3*abs(kz_stir(i,j)) >= 2*(nlz/2)) cycle
+-        endif
+-        if(trim(field_names(i)) == 'mx' .and. ky_stir(i,j) /= 0) effective = .true.
+-        if(trim(field_names(i)) == 'my' .and. kx_stir(i,j) /= 0) effective = .true.
+-      enddo
+-    enddo
+-    if(.not. effective) call abort_run('SRMHD_COMP_ISOTH: no effective transverse forcing modes')
+-  end subroutine init_srmhd_force
+-
+-
+-  ! Even, real projector P = e e^T, e = (-ky,kx,0)/|k_perp|.
+-  ! Using an odd real polarization times a Hermitian scalar would break reality.
+-  pure subroutine project_transverse_mode(kx, ky, fx, fy, fz)
+-    implicit none
+-    real(r8), intent(in) :: kx, ky
+-    complex(r8), intent(inout) :: fx, fy, fz
+-    real(r8) :: scale, ex, ey, norm2
+-    complex(r8) :: along
+-
+-    ! A positive normal lower bound is needed even in fast-math: replacing
+-    ! zero by MERGE can be transformed into a division followed by a blend.
+-    ! For every nonzero normal wavenumber this is exactly max(|kx|,|ky|).
+-    scale = max(abs(kx), abs(ky), tiny(1.d0))
+-    ex = -ky/scale
+-    ey =  kx/scale
+-    ! At nonzero k_perp one normalized component has magnitude one; at zero
+-    ! both vanish. This clamp therefore changes no nonzero-mode projector.
+-    norm2 = max(ex*ex + ey*ey, 1.d0)
+-    along = (ex*fx + ey*fy)/norm2
+-    fx = ex*along
+-    fy = ey*along
+-    fz = (0.d0,0.d0)
+-  end subroutine project_transverse_mode
+-
+-
+-  ! Sample, but do not advance, the common forcing process. Missing field names
+-  ! leave get_force's argument untouched, so clear every component before reuse.
+-  subroutine sample_force
+-    use grid, only: kx, ky, ikx_st, iky_st, ikz_st, ikx_en, iky_en, ikz_en
+-    implicit none
+-    integer :: i, j, k
+-
+-    fmx = (0.d0,0.d0)
+-    fmy = (0.d0,0.d0)
+-    fmz = (0.d0,0.d0)
+-    if(.not. driven) return
+-    call get_force('mx', fmx)
+-    call get_force('my', fmy)
+-    call get_force('mz', fmz)
+-    !$omp parallel do private(i,k) schedule(static)
+-    do j = iky_st, iky_en
+-      do k = ikz_st, ikz_en
+-        do i = ikx_st, ikx_en
+-          call project_transverse_mode(kx(i), ky(j), fmx(i,k,j), fmy(i,k,j), fmz(i,k,j))
+-        enddo
+-      enddo
+-    enddo
+-    !$omp end parallel do
+-  end subroutine sample_force
+-
+ end module force
+diff --git a/src/model/SRMHD_COMP_ISOTH/params.F90 b/src/model/SRMHD_COMP_ISOTH/params.F90
+index 289745940ec023ee85426f9af11b493d84c5bb72..130f8a608e2a81b7877a5adde6e31eee7f171329 100644
+--- a/src/model/SRMHD_COMP_ISOTH/params.F90
++++ b/src/model/SRMHD_COMP_ISOTH/params.F90
+@@ -30,7 +30,6 @@ module params
+   public  nu_h_exp, eta_h_exp, lmd_h_exp
+   public  shear, q
+   public  filter_lnD, filter_mom, filter_mag
+-  public  density_diffusion_form
+   public  s_abort, debug_nan_step, rec_tol, rec_maxit
+   public  write_intvl_cons, budget
+   public  reg_on, reg_C2, cfl_reg, reg_selftest, reg_stage_stats
+@@ -46,7 +45,6 @@ module params
+
+   ! numerics (state = (ln D, S, B))
+   logical  :: filter_lnD, filter_mom, filter_mag ! apply the dealiasing filter to each state after each RK stage
+-  character(len=16) :: density_diffusion_form ! log (legacy), split_D: IF L(ln D) + explicit L(D)/D - L(ln D)
+   real(r8) :: s_abort            ! stop if |ln D| exceeds this value
+   integer  :: debug_nan_step     ! inject NaN at this step to test the abort check (< 0: off)
+   real(r8) :: rec_tol            ! recovery: converged when |dy| <= rec_tol*y (or |G|/scale <= 4 eps)
+@@ -97,7 +95,7 @@ contains
+     namelist /physical_parameters/ theta, nu, nu_h, nu_h_exp, eta, eta_h, eta_h_exp, lmd, lmd_h, lmd_h_exp, &
+                                    shear, q
+     namelist /numerics_parameters/ filter_lnD, filter_mom, filter_mag, s_abort, debug_nan_step, &
+-                                   rec_tol, rec_maxit, density_diffusion_form
++                                   rec_tol, rec_maxit
+     namelist /srmhd_diagnostics/ write_intvl_cons, budget
+     namelist /reg_parameters/ reg_on, reg_C2, cfl_reg, reg_selftest, reg_stage_stats
+
+@@ -123,7 +121,6 @@ contains
+     filter_lnD     = .false. ! the projection of ln D changes sum exp(ln D) (rest mass)
+     filter_mom     = .true.
+     filter_mag     = .true.
+-    density_diffusion_form = 'log' ! retain the legacy equation and output unless explicitly selected
+     s_abort        = 1.d2
+     debug_nan_step = -1
+     rec_tol        = 1.d-14
+@@ -167,14 +164,6 @@ contains
+       write(*,*) 'SRMHD_COMP_ISOTH: reg_C2 and cfl_reg must be > 0'
+       error stop 1
+     endif
+-    if(trim(density_diffusion_form) /= 'log' .and. trim(density_diffusion_form) /= 'split_D') then
+-      write(*,*) 'SRMHD_COMP_ISOTH: density_diffusion_form must be log or split_D'
+-      error stop 1
+-    endif
+-    if(trim(density_diffusion_form) == 'split_D' .and. filter_lnD) then
+-      write(*,*) 'SRMHD_COMP_ISOTH: split_D requires filter_lnD = F (the quotient must not be projected)'
+-      error stop 1
+-    endif
+
+   end subroutine read_parameters
+

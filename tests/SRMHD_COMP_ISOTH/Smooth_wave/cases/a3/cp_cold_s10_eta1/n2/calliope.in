@@ -1,0 +1,72 @@
+! A3 cp_cold_s10_eta1: CP Alfven wave, V = 0.85430895355741054, 376 steps of dt = t_end/376
+&mpi_settings
+  dim_decomp = 2
+/
+&box_parameters
+  lx = 1.0d0
+  ly = 1.0d0
+  lz = 1.0d0
+  nlx = 32
+  nly = 2
+  nlz = 2
+  pruned = F
+/
+&time_parameters
+  dt = 0.024450462493161927d0
+  nstep = 376
+  cfl = 0.5d0
+  reset_method = 'stop'
+  increase_dt = 10000000000.0d0
+/
+&scheme_parameters
+  time_step_scheme = 'eSSPIFRK3'
+/
+&operation_parameters
+  nonlinear = T
+/
+&physical_parameters
+  theta = 0.01d0
+  nu = 0.0d0
+  nu_h = 0.0d0
+  nu_h_exp = 4
+  eta = 0.0d0
+  eta_h = 0.0d0
+  eta_h_exp = 4
+  lmd = 0.0d0
+  lmd_h = 0.0d0
+  lmd_h_exp = 4
+  shear = F
+  q = 0.0d0
+/
+&numerics_parameters
+  filter_lnD = F
+  filter_mom = T
+  filter_mag = T
+  s_abort = 100.0d0
+  debug_nan_step = -1
+  rec_tol = 1d-14
+  rec_maxit = 100
+/
+&srmhd_diagnostics
+  write_intvl_cons = 0.0d0
+  budget = T
+/
+&force
+  driven = F
+/
+&terminate
+  max_wall_time = 0.45d0
+  terminate_file_name = 'terminate'
+/
+&diagnostics_parameters
+  write_intvl = 0.0d0
+  write_intvl_2D = 0.0d0
+  write_intvl_3D = 0.0d0
+/
+&restart_parameters
+  save_restart_intvl = 10000000000.0d0
+  restart_dir = './restart/'
+/
+&initial_condition
+  init_type = 'restart'
+/

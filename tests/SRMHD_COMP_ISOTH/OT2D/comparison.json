@@ -1,0 +1,1236 @@
+{
+  "cases": {
+    "legacy128": {
+      "E0": 1409.2342830692373,
+      "M0": 278.99675409065276,
+      "active_RJD_samples": 3583,
+      "central_budget_e": {
+        "IF": -0.06472788361278775,
+        "RJD_inside_nonlinear": -0.02960074738914178,
+        "actual_RK": -0.13389397753413657,
+        "defect": 0.0,
+        "density_half_1": 0.0,
+        "density_half_2": 0.0,
+        "heat_bath": -0.04020851009176832,
+        "max_abs_individual_half": 0.0,
+        "measured": -0.13389397753413657,
+        "nonlinear_including_RJD": -0.06915715126542923,
+        "nonlinear_minus_heat_bath": -0.02894864117366092,
+        "time_residual": -8.942655919564977e-06
+      },
+      "central_budget_m": {
+        "IF": -0.0482913575085351,
+        "RJD_inside_nonlinear": -6.02746672625434e-18,
+        "actual_RK": -0.04831653650441737,
+        "defect": 0.0,
+        "density_half_1": 0.0,
+        "density_half_2": 0.0,
+        "max_abs_individual_half": 0.0,
+        "measured": -0.04831653650441737,
+        "nonlinear_including_RJD": 2.2747502207746333e-18,
+        "time_residual": -2.5178995882274502e-05
+      },
+      "cfl_min": 0.010265473779673774,
+      "dt": 0.0030381358389942794,
+      "energy_minus_mass_change": -0.15501858865216667,
+      "form": "log",
+      "frame_layout": {
+        "duplicate_records": [
+          25
+        ],
+        "hashes": {
+          "bx.dat": "a1150e0ded2b3356516e009f3f0594cd",
+          "by.dat": "00ab5c124413bb737d11bdf9dee29db5",
+          "bz.dat": "f5ae779215b5f30d4a9ec9bcc88bc952",
+          "lnD.dat": "bc88f69cdff1cda4a8aeaec34d61d4ec",
+          "sx.dat": "20964f49756088def5552d0577fafd09",
+          "sy.dat": "1a9d6a8e9ea943022841dccefdd1518d",
+          "sz.dat": "f5ae779215b5f30d4a9ec9bcc88bc952",
+          "time.dat": "d33d863f8a174a58faa88f50300bf07e"
+        },
+        "layout": "native complex128; Fortran x,z,y; offset=2*r*record_bytes",
+        "raw_records": 26,
+        "record_bytes": 266240,
+        "steps": [
+          0,
+          184,
+          368,
+          552,
+          736,
+          920,
+          1104,
+          1288,
+          1472,
+          1656,
+          1840,
+          2024,
+          2208,
+          2392,
+          2576,
+          2760,
+          2944,
+          3128,
+          3312,
+          3496,
+          3680,
+          3864,
+          4048,
+          4232,
+          4416,
+          4416
+        ],
+        "unique_records": 25
+      },
+      "frames": {
+        "3": {
+          "M": 275.1183639244127,
+          "native_time": 6.708203932499537,
+          "rho_max": 3.5816747502793223,
+          "rho_min": 0.3538264151693726,
+          "step": 2208
+        },
+        "6": {
+          "M": 265.5165972370178,
+          "native_time": 13.416407864997526,
+          "rho_max": 2.796795028664808,
+          "rho_min": 0.13756268097922092,
+          "step": 4416
+        }
+      },
+      "grid": 128,
+      "max_W": 1.7532598205784227,
+      "max_abs_mass_change": 0.04831653650441737,
+      "max_relative_mass_reconstruction_error": 4.686071126740704e-15,
+      "max_velocity": 0.8213905830643571,
+      "maximum_divB": 5.413635072748221e-18,
+      "min_D": 0.166211278108558,
+      "min_rho": 0.137562680979221,
+      "rho_max": 5.626005030799748,
+      "source_sha256": {
+        "budget.dat": "bf46ad365f8097755be5ac65a83b21debde6369a0403a8ff759aab0ef919e007",
+        "calliope.in": "e9d143fc3a0d8443f3eaa1cc72faf3d5b4ae878b76b2e96311ff33d920b5305a",
+        "cfl.dat": "eeff0b178148af155d1555c6cc21cb60546d7c21a2360342ff59b03b8c771810",
+        "conservation.dat": "c1431753d507f3ba91098ec9769ca4276e3917cbb481e0bcc8fcf17caa296495",
+        "reg.dat": "5b5bffb2a8d30c333ae7b32143155242e40e15c4e4c31aa1039d9f71b4a5ff3e",
+        "restart/time.dat": "1bb60568a610961ffbee1c094661d018ec93b675b4f67c5982ebf4106a6f32cb"
+      },
+      "steps": 4416,
+      "t_parent": 5.999999999999457
+    },
+    "legacy256": {
+      "E0": 1409.2342830692482,
+      "M0": 278.99675409065355,
+      "active_RJD_samples": 3583,
+      "central_budget_e": {
+        "IF": -0.059692689525379254,
+        "RJD_inside_nonlinear": -0.02680922449845162,
+        "actual_RK": -0.12551121096539114,
+        "defect": 0.0,
+        "density_half_1": 0.0,
+        "density_half_2": 0.0,
+        "heat_bath": -0.0395125127273272,
+        "max_abs_individual_half": 0.0,
+        "measured": -0.12551121096539114,
+        "nonlinear_including_RJD": -0.06581273269962297,
+        "nonlinear_minus_heat_bath": -0.026300219972295768,
+        "time_residual": -5.7887403889179395e-06
+      },
+      "central_budget_m": {
+        "IF": -0.045367228390715185,
+        "RJD_inside_nonlinear": -7.94571683967547e-18,
+        "actual_RK": -0.04542718905166339,
+        "defect": 0.0,
+        "density_half_1": 0.0,
+        "density_half_2": 0.0,
+        "max_abs_individual_half": 0.0,
+        "measured": -0.04542718905166339,
+        "nonlinear_including_RJD": 1.4867804452420584e-17,
+        "time_residual": -5.996066094821394e-05
+      },
+      "cfl_min": 0.005052224617958362,
+      "dt": 0.0030381358389942794,
+      "energy_minus_mass_change": -0.14527978314211437,
+      "form": "log",
+      "frame_layout": {
+        "duplicate_records": [
+          25
+        ],
+        "hashes": {
+          "bx.dat": "befe462098370dfaf360985773322d91",
+          "by.dat": "3e01f132ad3ae68199801f9f52c0abdd",
+          "bz.dat": "26d62c780ca7f1e8636c51aa10882592",
+          "lnD.dat": "65e35af7978210c6fc6990f820e28f90",
+          "sx.dat": "b6abede5cddfefee92612257d9a6d4a6",
+          "sy.dat": "62b189af6d0a01ec80953b6afd52a912",
+          "sz.dat": "26d62c780ca7f1e8636c51aa10882592",
+          "time.dat": "d33d863f8a174a58faa88f50300bf07e"
+        },
+        "layout": "native complex128; Fortran x,z,y; offset=2*r*record_bytes",
+        "raw_records": 26,
+        "record_bytes": 1056768,
+        "steps": [
+          0,
+          184,
+          368,
+          552,
+          736,
+          920,
+          1104,
+          1288,
+          1472,
+          1656,
+          1840,
+          2024,
+          2208,
+          2392,
+          2576,
+          2760,
+          2944,
+          3128,
+          3312,
+          3496,
+          3680,
+          3864,
+          4048,
+          4232,
+          4416,
+          4416
+        ],
+        "unique_records": 25
+      },
+      "frames": {
+        "3": {
+          "M": 275.38977279451905,
+          "native_time": 6.708203932499537,
+          "rho_max": 3.474212799921347,
+          "rho_min": 0.35015627231806895,
+          "step": 2208
+        },
+        "6": {
+          "M": 266.322715797777,
+          "native_time": 13.416407864997526,
+          "rho_max": 6.0228347238696704,
+          "rho_min": 0.10172531556412198,
+          "step": 4416
+        }
+      },
+      "grid": 256,
+      "max_W": 1.6964912729765065,
+      "max_abs_mass_change": 0.04542718905166339,
+      "max_relative_mass_reconstruction_error": 6.112266687053075e-15,
+      "max_velocity": 0.8078034788843435,
+      "maximum_divB": 4.917731915101989e-18,
+      "min_D": 0.11200842984829715,
+      "min_rho": 0.10172531556412187,
+      "rho_max": 6.0228347238696704,
+      "source_sha256": {
+        "budget.dat": "ea9cf5aa43bb10395ddf55fff12d0f26fd4ebc57a0f0be3424896913adf4c792",
+        "calliope.in": "8e6bc8d1900d1a03579d5e8210d12f282fadff88c2722edb054bb30ff98ec8f7",
+        "cfl.dat": "581168fa8bdbd5b4b9ff0dfa7f23a372ed10e00cb79114dd2de2ff57e8361a53",
+        "conservation.dat": "6deb856bfb30b4fdb56919e41e7bf59ea0f105cf0b33b6fa6b816ef8a9cf560c",
+        "reg.dat": "dfa1cad2ec57dbf494c7a5262fcf3e26559583a32bf2f83269bd4e2d69bb580e",
+        "restart/time.dat": "1bb60568a610961ffbee1c094661d018ec93b675b4f67c5982ebf4106a6f32cb"
+      },
+      "steps": 4416,
+      "t_parent": 5.999999999999457
+    },
+    "log128": {
+      "E0": 1409.2342830692373,
+      "M0": 278.99675409065276,
+      "active_RJD_samples": 3583,
+      "central_budget_e": {
+        "IF": -0.06472788361279061,
+        "RJD_inside_nonlinear": -0.029600747389144658,
+        "actual_RK": -0.1338939775341267,
+        "defect": 0.0,
+        "density_half_1": 0.0,
+        "density_half_2": 0.0,
+        "heat_bath": -0.04020851009176924,
+        "max_abs_individual_half": 0.0,
+        "measured": -0.1338939775341267,
+        "nonlinear_including_RJD": -0.06915715126543304,
+        "nonlinear_minus_heat_bath": -0.028948641173663796,
+        "time_residual": -8.942655903060797e-06
+      },
+      "central_budget_m": {
+        "IF": -0.04829135750853745,
+        "RJD_inside_nonlinear": -4.4185289158258965e-18,
+        "actual_RK": -0.048316536504411055,
+        "defect": 0.0,
+        "density_half_1": 0.0,
+        "density_half_2": 0.0,
+        "max_abs_individual_half": 0.0,
+        "measured": -0.048316536504411055,
+        "nonlinear_including_RJD": 1.713755850016656e-18,
+        "time_residual": -2.5178995873607695e-05
+      },
+      "cfl_min": 0.010265473779673774,
+      "dt": 0.0030381358389942794,
+      "energy_minus_mass_change": -0.155018588652156,
+      "form": "log",
+      "frame_layout": {
+        "duplicate_records": [
+          25
+        ],
+        "hashes": {
+          "bx.dat": "51ce45e0d81407bf8c2bec2e5686481b",
+          "by.dat": "2ea52ad37791bb2c5cc77f924d20a3c1",
+          "bz.dat": "f5ae779215b5f30d4a9ec9bcc88bc952",
+          "lnD.dat": "a1cf2e597b6b0a4988b4c933d7a33f7f",
+          "sx.dat": "55adf67baf7886036f10646b6974345b",
+          "sy.dat": "2a37a2fb101774bbdd38293bbbb986de",
+          "sz.dat": "f5ae779215b5f30d4a9ec9bcc88bc952",
+          "time.dat": "d33d863f8a174a58faa88f50300bf07e"
+        },
+        "layout": "native complex128; Fortran x,z,y; offset=2*r*record_bytes",
+        "raw_records": 26,
+        "record_bytes": 266240,
+        "steps": [
+          0,
+          184,
+          368,
+          552,
+          736,
+          920,
+          1104,
+          1288,
+          1472,
+          1656,
+          1840,
+          2024,
+          2208,
+          2392,
+          2576,
+          2760,
+          2944,
+          3128,
+          3312,
+          3496,
+          3680,
+          3864,
+          4048,
+          4232,
+          4416,
+          4416
+        ],
+        "unique_records": 25
+      },
+      "frames": {
+        "3": {
+          "M": 275.1183639244136,
+          "native_time": 6.708203932499537,
+          "rho_max": 3.5816747502794075,
+          "rho_min": 0.3538264151693697,
+          "step": 2208
+        },
+        "6": {
+          "M": 265.51659723701954,
+          "native_time": 13.416407864997526,
+          "rho_max": 2.796795028664984,
+          "rho_min": 0.1375626809791699,
+          "step": 4416
+        }
+      },
+      "grid": 128,
+      "max_W": 1.7532598205782202,
+      "max_abs_mass_change": 0.048316536504411055,
+      "max_relative_mass_reconstruction_error": 5.501040018347783e-15,
+      "max_velocity": 0.8213905830643113,
+      "maximum_divB": 5.895621616224361e-18,
+      "min_D": 0.16621127810850542,
+      "min_rho": 0.1375626809791699,
+      "rho_max": 5.626005030799759,
+      "source_sha256": {
+        "budget.dat": "752b55144b954270a1c80ef22061277c8b4c1988533c80244fbe9190e1943319",
+        "calliope.in": "030941d3ab455d2f735ebb1f0402e378fef904f742560ed2eb5bff7d55c41901",
+        "cfl.dat": "48d09e737f9b402de9b5ae6d14c922b75121abdb82a2915fd07d2b8c9b18b068",
+        "conservation.dat": "230ddfd16361284b667cae6edf59bd8f19a66284e9c369058c4559030806c6dc",
+        "reg.dat": "b3c18d8e447f6a445247d6c7b38efccd1ebade197d6b3eb616bd223a73d6367a",
+        "restart/time.dat": "1bb60568a610961ffbee1c094661d018ec93b675b4f67c5982ebf4106a6f32cb"
+      },
+      "steps": 4416,
+      "t_parent": 5.999999999999457
+    },
+    "strang128": {
+      "E0": 1409.2342830692373,
+      "M0": 278.99675409065276,
+      "active_RJD_samples": 3598,
+      "central_budget_e": {
+        "IF": -0.018225901805009007,
+        "RJD_inside_nonlinear": -0.030621379720138942,
+        "actual_RK": -0.09106930732200068,
+        "defect": 0.0,
+        "density_half_1": -0.0018408040761378412,
+        "density_half_2": -0.0019250508103382984,
+        "heat_bath": -0.04291935686382914,
+        "max_abs_individual_half": 8.93854708617663e-07,
+        "measured": -0.09483516220847682,
+        "nonlinear_including_RJD": -0.07284340674268383,
+        "nonlinear_minus_heat_bath": -0.02992404987885469,
+        "time_residual": 1.2256921524271495e-09
+      },
+      "central_budget_m": {
+        "IF": 0.0,
+        "RJD_inside_nonlinear": -5.792615397187883e-18,
+        "actual_RK": -2.054232034091186e-07,
+        "defect": 2.6469779601696886e-23,
+        "density_half_1": -1.8744284506962817e-14,
+        "density_half_2": 4.115592902615749e-14,
+        "max_abs_individual_half": 9.779626699284948e-15,
+        "measured": -2.0542318099747406e-07,
+        "nonlinear_including_RJD": 4.701427972606424e-19,
+        "time_residual": -2.0542320340958873e-07
+      },
+      "cfl_min": 0.010265473779673774,
+      "density_min_including_subflows": 0.14284978189161146,
+      "dt": 0.0030381358389942794,
+      "energy_minus_mass_change": -0.11824497159724841,
+      "form": "strang_D",
+      "frame_layout": {
+        "duplicate_records": [
+          25
+        ],
+        "hashes": {
+          "bx.dat": "cc9a1545231e2598299ab584cfda2716",
+          "by.dat": "a6b9301adcdc8068864e993167b7b7b0",
+          "bz.dat": "f5ae779215b5f30d4a9ec9bcc88bc952",
+          "lnD.dat": "b20a6bca9e62d0ae248a6eaa2f03cbf6",
+          "sx.dat": "2c974aaebc656de0df69118db4e23491",
+          "sy.dat": "396d4c67e23e18de81ff35ac9d480d7a",
+          "sz.dat": "f5ae779215b5f30d4a9ec9bcc88bc952",
+          "time.dat": "d33d863f8a174a58faa88f50300bf07e"
+        },
+        "layout": "native complex128; Fortran x,z,y; offset=2*r*record_bytes",
+        "raw_records": 26,
+        "record_bytes": 266240,
+        "steps": [
+          0,
+          184,
+          368,
+          552,
+          736,
+          920,
+          1104,
+          1288,
+          1472,
+          1656,
+          1840,
+          2024,
+          2208,
+          2392,
+          2576,
+          2760,
+          2944,
+          3128,
+          3312,
+          3496,
+          3680,
+          3864,
+          4048,
+          4232,
+          4416,
+          4416
+        ],
+        "unique_records": 25
+      },
+      "frames": {
+        "3": {
+          "M": 278.9967468691339,
+          "native_time": 6.708203932499537,
+          "rho_max": 3.5598265284241957,
+          "rho_min": 0.30756111404727254,
+          "step": 2208
+        },
+        "6": {
+          "M": 278.99669677825204,
+          "native_time": 13.416407864997526,
+          "rho_max": 2.8660376568831105,
+          "rho_min": 0.15670205160286305,
+          "step": 4416
+        }
+      },
+      "grid": 128,
+      "max_W": 1.687533949922526,
+      "max_abs_mass_change": 2.0542318099747406e-07,
+      "max_relative_mass_reconstruction_error": 3.667360012231855e-15,
+      "max_velocity": 0.8055111101805645,
+      "maximum_divB": 5.474781776656931e-18,
+      "min_D": 0.15797104740013193,
+      "min_rho": 0.14288785214280794,
+      "rho_max": 5.600731150052448,
+      "source_sha256": {
+        "budget.dat": "d9ad2b6bcdb4c5f1772e6fdea28ff0aef57564dc260d6b9cd3d05b097bd31009",
+        "calliope.in": "d95817446f06c6f4296ae72816dd32d62121f86ef0e092947a5fbe879bc5e605",
+        "cfl.dat": "4ad81d5c153b50378a9a826b47c05dab9a083440e24d407a5b987f3a95ab5f8a",
+        "conservation.dat": "dce1d9618c94619ffaed6baf983a1b8d7b63ceda5330cc9922c921d9257a8822",
+        "reg.dat": "a96b70f53c06001b144f7877881bbff2dc05a497cf595e9c1c122b3d26e5e9e9",
+        "restart/time.dat": "1bb60568a610961ffbee1c094661d018ec93b675b4f67c5982ebf4106a6f32cb"
+      },
+      "steps": 4416,
+      "t_parent": 5.999999999999457
+    },
+    "strang256": {
+      "E0": 1409.234283069248,
+      "M0": 278.99675409065355,
+      "active_RJD_samples": 3593,
+      "central_budget_e": {
+        "IF": -0.015222783099219421,
+        "RJD_inside_nonlinear": -0.027809668431152547,
+        "actual_RK": -0.084109889410095,
+        "defect": 0.0,
+        "density_half_1": -0.001967287535790975,
+        "density_half_2": -0.0021280555343311173,
+        "heat_bath": -0.04162511997232838,
+        "max_abs_individual_half": 1.0560928123134176e-06,
+        "measured": -0.0882052324802171,
+        "nonlinear_including_RJD": -0.06888546646152667,
+        "nonlinear_minus_heat_bath": -0.027260346489198287,
+        "time_residual": -1.6398493489218313e-06
+      },
+      "central_budget_m": {
+        "IF": 0.0,
+        "RJD_inside_nonlinear": -4.6529187809688755e-18,
+        "actual_RK": -2.3087653945260166e-06,
+        "defect": 0.0,
+        "density_half_1": 7.709605714602945e-13,
+        "density_half_2": -3.361746677879191e-14,
+        "max_abs_individual_half": 1.8744284506962763e-14,
+        "measured": -2.308764657182912e-06,
+        "nonlinear_including_RJD": 2.3017669899927164e-17,
+        "time_residual": -2.3087653945490343e-06
+      },
+      "cfl_min": 0.005052224617958362,
+      "density_min_including_subflows": 0.10895070768276358,
+      "dt": 0.0030381358389942794,
+      "energy_minus_mass_change": -0.10997793847077605,
+      "form": "strang_D",
+      "frame_layout": {
+        "duplicate_records": [
+          25
+        ],
+        "hashes": {
+          "bx.dat": "7f8161eb30a9d9ab195fcb8a2c325ac2",
+          "by.dat": "8cd55f842b85f8c4166e96342f783f0a",
+          "bz.dat": "26d62c780ca7f1e8636c51aa10882592",
+          "lnD.dat": "f17954141a2c61d67e990415340d5ce8",
+          "sx.dat": "32de3628fcb2c9065ab71d371f5b98b6",
+          "sy.dat": "86a13ed5c41a6cb5b9d5e9f2a8cf5689",
+          "sz.dat": "26d62c780ca7f1e8636c51aa10882592",
+          "time.dat": "d33d863f8a174a58faa88f50300bf07e"
+        },
+        "layout": "native complex128; Fortran x,z,y; offset=2*r*record_bytes",
+        "raw_records": 26,
+        "record_bytes": 1056768,
+        "steps": [
+          0,
+          184,
+          368,
+          552,
+          736,
+          920,
+          1104,
+          1288,
+          1472,
+          1656,
+          1840,
+          2024,
+          2208,
+          2392,
+          2576,
+          2760,
+          2944,
+          3128,
+          3312,
+          3496,
+          3680,
+          3864,
+          4048,
+          4232,
+          4416,
+          4416
+        ],
+        "unique_records": 25
+      },
+      "frames": {
+        "3": {
+          "M": 278.9966353141523,
+          "native_time": 6.708203932499537,
+          "rho_max": 3.4900867744876547,
+          "rho_min": 0.34859191343591445,
+          "step": 2208
+        },
+        "6": {
+          "M": 278.99610995280824,
+          "native_time": 13.416407864997526,
+          "rho_max": 2.7249157392572854,
+          "rho_min": 0.11112057099148391,
+          "step": 4416
+        }
+      },
+      "grid": 256,
+      "max_W": 1.693845342963254,
+      "max_abs_mass_change": 2.308764657182912e-06,
+      "max_relative_mass_reconstruction_error": 7.33472002446369e-15,
+      "max_velocity": 0.8071307879819772,
+      "maximum_divB": 4.513067791818869e-18,
+      "min_D": 0.11650893343648866,
+      "min_rho": 0.10898037882044269,
+      "rho_max": 5.879276251645551,
+      "source_sha256": {
+        "budget.dat": "1272a8c9cc425a65a6b06c7991b3f35d5d598236b4f1fd32fbba7fe97519d088",
+        "calliope.in": "b5bd6a89ab88b8e828aef073de6877b4edacb2b9ef24293feadd5853d15a84a9",
+        "cfl.dat": "37eab09507383c2d022800ee5395fa84f9529ad28e8ae4f717a86bafef6c27fd",
+        "conservation.dat": "9cda161277c4d60ab3dddf7ef507caf4519fd8b1833f59448ecd5226db36df44",
+        "reg.dat": "b21b51b541ca04a03f198025a1170e3e4c16b010dbd52056ff7406f7e27df8f2",
+        "restart/time.dat": "1bb60568a610961ffbee1c094661d018ec93b675b4f67c5982ebf4106a6f32cb"
+      },
+      "steps": 4416,
+      "t_parent": 5.999999999999457
+    }
+  },
+  "contrasts": {
+    "log128_minus_legacy128": {
+      "3": {
+        "norms": {
+          "lnrho": {
+            "L2": 5.47162230079592e-14,
+            "Linf": 4.374278717023117e-13,
+            "components": {
+              "scalar": {
+                "L2": 5.47162230079592e-14,
+                "Linf": 4.374278717023117e-13
+              }
+            },
+            "normalization": 1.0
+          },
+          "magnetic": {
+            "L2": 7.352896891121011e-14,
+            "Linf": 5.963192977074346e-13,
+            "components": {
+              "x": {
+                "L2": 5.3616265475860525e-14,
+                "Linf": 5.891545786261309e-13
+              },
+              "y": {
+                "L2": 5.0317048259687786e-14,
+                "Linf": 3.4742992302390007e-13
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 0.7745966692414834
+          },
+          "velocity": {
+            "L2": 6.535423864037795e-14,
+            "Linf": 5.081021056813054e-13,
+            "components": {
+              "x": {
+                "L2": 4.981242085391229e-14,
+                "Linf": 4.028929967425654e-13
+              },
+              "y": {
+                "L2": 4.2307200769327615e-14,
+                "Linf": 3.3284486278262193e-13
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 1.0
+          }
+        }
+      },
+      "6": {
+        "norms": {
+          "lnrho": {
+            "L2": 2.2634082480832267e-13,
+            "Linf": 1.9604318168831014e-12,
+            "components": {
+              "scalar": {
+                "L2": 2.2634082480832267e-13,
+                "Linf": 1.9604318168831014e-12
+              }
+            },
+            "normalization": 1.0
+          },
+          "magnetic": {
+            "L2": 3.4901439532937986e-13,
+            "Linf": 2.5938821065855838e-12,
+            "components": {
+              "x": {
+                "L2": 2.397628787864859e-13,
+                "Linf": 1.6889910119280685e-12
+              },
+              "y": {
+                "L2": 2.5362336269190485e-13,
+                "Linf": 2.090590405468819e-12
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 0.7745966692414834
+          },
+          "velocity": {
+            "L2": 2.710124566388294e-13,
+            "Linf": 1.9739908994464512e-12,
+            "components": {
+              "x": {
+                "L2": 1.8596415495799477e-13,
+                "Linf": 1.2979617380892705e-12
+              },
+              "y": {
+                "L2": 1.9714229562468903e-13,
+                "Linf": 1.9161339182005577e-12
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 1.0
+          }
+        }
+      }
+    },
+    "strang128_minus_log128": {
+      "3": {
+        "norms": {
+          "lnrho": {
+            "L2": 0.039794776864669805,
+            "Linf": 0.5007232916792603,
+            "components": {
+              "scalar": {
+                "L2": 0.039794776864669805,
+                "Linf": 0.5007232916792603
+              }
+            },
+            "normalization": 1.0
+          },
+          "magnetic": {
+            "L2": 0.033115971865790315,
+            "Linf": 0.2489612167313762,
+            "components": {
+              "x": {
+                "L2": 0.024951883040004848,
+                "Linf": 0.24092740393671877
+              },
+              "y": {
+                "L2": 0.02177317444411205,
+                "Linf": 0.17678354449541328
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 0.7745966692414834
+          },
+          "velocity": {
+            "L2": 0.037634110405319596,
+            "Linf": 0.43566355203773416,
+            "components": {
+              "x": {
+                "L2": 0.030076019990078334,
+                "Linf": 0.41271936215576305
+              },
+              "y": {
+                "L2": 0.022622097328855104,
+                "Linf": 0.2767419396252512
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 1.0
+          }
+        }
+      },
+      "6": {
+        "norms": {
+          "lnrho": {
+            "L2": 0.1410954459794902,
+            "Linf": 1.045806178809471,
+            "components": {
+              "scalar": {
+                "L2": 0.1410954459794902,
+                "Linf": 1.045806178809471
+              }
+            },
+            "normalization": 1.0
+          },
+          "magnetic": {
+            "L2": 0.20577862300550503,
+            "Linf": 1.2630912247336277,
+            "components": {
+              "x": {
+                "L2": 0.15594231227969063,
+                "Linf": 1.1158522172084677
+              },
+              "y": {
+                "L2": 0.13426405671997696,
+                "Linf": 1.152517384849374
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 0.7745966692414834
+          },
+          "velocity": {
+            "L2": 0.16355928051166216,
+            "Linf": 0.8990600918555414,
+            "components": {
+              "x": {
+                "L2": 0.1217136136471624,
+                "Linf": 0.7699592506477306
+              },
+              "y": {
+                "L2": 0.10925856714437487,
+                "Linf": 0.6803366514151616
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 1.0
+          }
+        }
+      }
+    },
+    "strang256_minus_legacy256": {
+      "3": {
+        "norms": {
+          "lnrho": {
+            "L2": 0.04571826913289968,
+            "Linf": 0.8352724700292333,
+            "components": {
+              "scalar": {
+                "L2": 0.04571826913289968,
+                "Linf": 0.8352724700292333
+              }
+            },
+            "normalization": 1.0
+          },
+          "magnetic": {
+            "L2": 0.039118693805040204,
+            "Linf": 0.6172467194401048,
+            "components": {
+              "x": {
+                "L2": 0.02948097884699788,
+                "Linf": 0.6147044416658275
+              },
+              "y": {
+                "L2": 0.025712722361417792,
+                "Linf": 0.3667181370837444
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 0.7745966692414834
+          },
+          "velocity": {
+            "L2": 0.047260654502440574,
+            "Linf": 0.8353055514577323,
+            "components": {
+              "x": {
+                "L2": 0.03827980875780638,
+                "Linf": 0.7810579127558072
+              },
+              "y": {
+                "L2": 0.027716884844167226,
+                "Linf": 0.5022824309269739
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 1.0
+          }
+        }
+      },
+      "6": {
+        "norms": {
+          "lnrho": {
+            "L2": 0.16949416954611793,
+            "Linf": 1.6048019215132319,
+            "components": {
+              "scalar": {
+                "L2": 0.16949416954611793,
+                "Linf": 1.6048019215132319
+              }
+            },
+            "normalization": 1.0
+          },
+          "magnetic": {
+            "L2": 0.29027030140638305,
+            "Linf": 2.161259134451383,
+            "components": {
+              "x": {
+                "L2": 0.20544418858594807,
+                "Linf": 1.5708385273885193
+              },
+              "y": {
+                "L2": 0.20505982847650553,
+                "Linf": 1.9497771692256418
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 0.7745966692414834
+          },
+          "velocity": {
+            "L2": 0.22977543939747755,
+            "Linf": 1.707839562332999,
+            "components": {
+              "x": {
+                "L2": 0.1675712576912006,
+                "Linf": 1.5175253383442164
+              },
+              "y": {
+                "L2": 0.15721522237395819,
+                "Linf": 1.3984306701885278
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 1.0
+          }
+        }
+      }
+    },
+    "strang256_minus_strang128": {
+      "3": {
+        "norms": {
+          "lnrho": {
+            "L2": 0.06748204490760865,
+            "Linf": 0.45982893165665295,
+            "components": {
+              "scalar": {
+                "L2": 0.06748204490760865,
+                "Linf": 0.45982893165665295
+              }
+            },
+            "normalization": 1.0
+          },
+          "magnetic": {
+            "L2": 0.10448911636238406,
+            "Linf": 0.8739364478977978,
+            "components": {
+              "x": {
+                "L2": 0.07353581820409694,
+                "Linf": 0.5707391201563706
+              },
+              "y": {
+                "L2": 0.0742324651297924,
+                "Linf": 0.7865840358415582
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 0.7745966692414834
+          },
+          "velocity": {
+            "L2": 0.08297541123601658,
+            "Linf": 0.633244380988536,
+            "components": {
+              "x": {
+                "L2": 0.05616904013303373,
+                "Linf": 0.47522058168350306
+              },
+              "y": {
+                "L2": 0.06107338045597043,
+                "Linf": 0.6133203710330478
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 1.0
+          }
+        },
+        "removed_tail": {
+          "strang128": {
+            "lnrho": {
+              "L2": 0.007013803661113192,
+              "Linf": 0.04286758701664284,
+              "components": {
+                "scalar": {
+                  "L2": 0.007013803661113192,
+                  "Linf": 0.04286758701664284
+                }
+              },
+              "normalization": 1.0
+            },
+            "magnetic": {
+              "L2": 3.071280545204733e-16,
+              "Linf": 1.2246050179668247e-15,
+              "components": {
+                "x": {
+                  "L2": 2.118886574884607e-16,
+                  "Linf": 1.1466334093198022e-15
+                },
+                "y": {
+                  "L2": 2.2233047182351906e-16,
+                  "Linf": 1.003304233154827e-15
+                },
+                "z": {
+                  "L2": 0.0,
+                  "Linf": 0.0
+                }
+              },
+              "normalization": 0.7745966692414834
+            },
+            "velocity": {
+              "L2": 0.00958495594541777,
+              "Linf": 0.0999585516344036,
+              "components": {
+                "x": {
+                  "L2": 0.008120308438914156,
+                  "Linf": 0.09575191848936435
+                },
+                "y": {
+                  "L2": 0.005092344384711132,
+                  "Linf": 0.03588941368071663
+                },
+                "z": {
+                  "L2": 0.0,
+                  "Linf": 0.0
+                }
+              },
+              "normalization": 1.0
+            }
+          },
+          "strang256": {
+            "lnrho": {
+              "L2": 0.042846182581461334,
+              "Linf": 0.4056550403292256,
+              "components": {
+                "scalar": {
+                  "L2": 0.042846182581461334,
+                  "Linf": 0.4056550403292256
+                }
+              },
+              "normalization": 1.0
+            },
+            "magnetic": {
+              "L2": 0.04342587831636997,
+              "Linf": 0.5890708195915589,
+              "components": {
+                "x": {
+                  "L2": 0.03089458694788957,
+                  "Linf": 0.5842144537633694
+                },
+                "y": {
+                  "L2": 0.030517722799505587,
+                  "Linf": 0.32650898799719164
+                },
+                "z": {
+                  "L2": 0.0,
+                  "Linf": 0.0
+                }
+              },
+              "normalization": 0.7745966692414834
+            },
+            "velocity": {
+              "L2": 0.045255866107378986,
+              "Linf": 0.3572029825758722,
+              "components": {
+                "x": {
+                  "L2": 0.03531051050747129,
+                  "Linf": 0.3457532644673482
+                },
+                "y": {
+                  "L2": 0.028306558689299786,
+                  "Linf": 0.3565241202199114
+                },
+                "z": {
+                  "L2": 0.0,
+                  "Linf": 0.0
+                }
+              },
+              "normalization": 1.0
+            }
+          }
+        }
+      },
+      "6": {
+        "norms": {
+          "lnrho": {
+            "L2": 0.18202538727070908,
+            "Linf": 1.0557068186272465,
+            "components": {
+              "scalar": {
+                "L2": 0.18202538727070908,
+                "Linf": 1.0557068186272465
+              }
+            },
+            "normalization": 1.0
+          },
+          "magnetic": {
+            "L2": 0.2864775365627554,
+            "Linf": 1.7649883596674532,
+            "components": {
+              "x": {
+                "L2": 0.21260583909788913,
+                "Linf": 1.5197234804529498
+              },
+              "y": {
+                "L2": 0.1920107708868108,
+                "Linf": 1.2911731812562117
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 0.7745966692414834
+          },
+          "velocity": {
+            "L2": 0.2342324599933354,
+            "Linf": 1.3417896306289234,
+            "components": {
+              "x": {
+                "L2": 0.18108348705526656,
+                "Linf": 1.2714973037299977
+              },
+              "y": {
+                "L2": 0.14857192207962638,
+                "Linf": 1.025278413177345
+              },
+              "z": {
+                "L2": 0.0,
+                "Linf": 0.0
+              }
+            },
+            "normalization": 1.0
+          }
+        },
+        "removed_tail": {
+          "strang128": {
+            "lnrho": {
+              "L2": 0.005502018455185054,
+              "Linf": 0.04083634250216539,
+              "components": {
+                "scalar": {
+                  "L2": 0.005502018455185054,
+                  "Linf": 0.04083634250216539
+                }
+              },
+              "normalization": 1.0
+            },
+            "magnetic": {
+              "L2": 3.430733579157353e-16,
+              "Linf": 1.4332917616497526e-15,
+              "components": {
+                "x": {
+                  "L2": 2.62869073310454e-16,
+                  "Linf": 1.4332917616497526e-15
+                },
+                "y": {
+                  "L2": 2.2045221524965757e-16,
+                  "Linf": 8.599750569898516e-16
+                },
+                "z": {
+                  "L2": 0.0,
+                  "Linf": 0.0
+                }
+              },
+              "normalization": 0.7745966692414834
+            },
+            "velocity": {
+              "L2": 0.008331982329115048,
+              "Linf": 0.06125575410803486,
+              "components": {
+                "x": {
+                  "L2": 0.00688454530930036,
+                  "Linf": 0.05806655655112042
+                },
+                "y": {
+                  "L2": 0.004693076327620915,
+                  "Linf": 0.043440911568976115
+                },
+                "z": {
+                  "L2": 0.0,
+                  "Linf": 0.0
+                }
+              },
+              "normalization": 1.0
+            }
+          },
+          "strang256": {
+            "lnrho": {
+              "L2": 0.04761507386670495,
+              "Linf": 0.37565631528463395,
+              "components": {
+                "scalar": {
+                  "L2": 0.04761507386670495,
+                  "Linf": 0.37565631528463395
+                }
+              },
+              "normalization": 1.0
+            },
+            "magnetic": {
+              "L2": 0.056222005136147175,
+              "Linf": 0.4262739099518002,
+              "components": {
+                "x": {
+                  "L2": 0.043280610091588054,
+                  "Linf": 0.40267788554842093
+                },
+                "y": {
+                  "L2": 0.03588457400651268,
+                  "Linf": 0.2684900733485519
+                },
+                "z": {
+                  "L2": 0.0,
+                  "Linf": 0.0
+                }
+              },
+              "normalization": 0.7745966692414834
+            },
+            "velocity": {
+              "L2": 0.05586806055411153,
+              "Linf": 0.4074788826508608,
+              "components": {
+                "x": {
+                  "L2": 0.04175450466652072,
+                  "Linf": 0.3974573580616412
+                },
+                "y": {
+                  "L2": 0.03711874903780262,
+                  "Linf": 0.36129219453738937
+                },
+                "z": {
+                  "L2": 0.0,
+                  "Linf": 0.0
+                }
+              },
+              "normalization": 1.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "failed_attempts": [],
+  "field_archive_sha256": "8c1b2f867ee69e44860c9518056b07cb541bab94f929ae25f69a8a058f85feaf",
+  "legacy_files_verified": 77
+}

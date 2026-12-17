@@ -1,0 +1,5 @@
+{
+  "input_source": "tasks/SRMHD_COMP_ISOTH/ot2d_strang_20261217/cases/log128/calliope.in",
+  "initial_condition": "tests/SRMHD_COMP_ISOTH/runs/ot2d/mass_20261208/sr_e1sqrt5_N128_half/ic",
+  "input_sha256": "030941d3ab455d2f735ebb1f0402e378fef904f742560ed2eb5bff7d55c41901"
+}

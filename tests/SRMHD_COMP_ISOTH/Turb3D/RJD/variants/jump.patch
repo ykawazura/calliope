@@ -1,0 +1,70 @@
+--- a/src/model/SRMHD_COMP_ISOTH/srmhd_reg.F90
++++ b/src/model/SRMHD_COMP_ISOTH/srmhd_reg.F90
+@@ -455,7 +455,7 @@
+     enddo
+ 
+     ! phi = clip(2J - 1, 0, 1), then <phi>
+-    nu = min(max(2.d0*nu - 1.d0, 0.d0), 1.d0)
++    nu = smooth_unit_clip(2.d0*nu - 1.d0)
+     do n = 1, 3
+       if(act(n)) call pass_1d(nu, dirs(n), 'm')
+     enddo
+@@ -466,6 +466,47 @@
+     nu = (reg_C2*reg_delta)*nu
+ 
+   end subroutine reg_nu
++
++  elemental real(r8) function smooth_unit_clip(x) result(value)
++    real(r8), intent(in) :: x
++    real(r8), parameter :: width = 0.05d0
++    real(r8) :: distance, s, smooth
++
++    value = min(max(x, 0.d0), 1.d0)
++    distance = min(value, 1.d0 - value)
++    if(distance <= 0.d0 .or. distance >= width) return
++
++    s = distance/width
++    smooth = width*s**3*(6.d0 - 8.d0*s + 3.d0*s*s)
++    if(value <= 0.5d0) then
++      value = smooth
++    else
++      value = 1.d0 - smooth
++    endif
++  end function smooth_unit_clip
++
++  elemental real(r8) function smooth_abs(z) result(value)
++    real(r8), intent(in) :: z
++    real(r8), parameter :: width = 0.05d0
++    real(r8) :: u2
++
++    value = abs(z)
++    if(value >= width) return
++    u2 = (value/width)**2
++    value = width*u2*(15.d0 - u2*(10.d0 - 3.d0*u2))/8.d0
++  end function smooth_abs
++
++  elemental real(r8) function smooth_max(a,b) result(value)
++    real(r8), intent(in) :: a,b
++    real(r8), parameter :: width = 0.05d0
++    real(r8) :: u
++
++    value = max(a,b)
++    u = abs(a-b)/width
++    if(u >= 1.d0) return
++    ! Evaluate (a+b+smooth_abs(a-b))/2 without exceeding max(a,b).
++    value = value - width*u*(1.d0-u)**3*(8.d0+u*(9.d0+3.d0*u))/16.d0
++  end function smooth_max
+ 
+ 
+ !-----------------------------------------------!
+@@ -549,7 +590,9 @@
+       do i = ilx_st, ilx_en
+         do k = ilz_st, ilz_en
+           do j = ily_st, ily_en
+-            jm(j,k,i) = max(jm(j,k,i), abs(g(j-dj,k-dk,i-di) - g(j,k,i)), abs(g(j+dj,k+dk,i+di) - g(j,k,i)))
++            jm(j,k,i) = smooth_max(jm(j,k,i), &
++              smooth_max(smooth_abs(g(j-dj,k-dk,i-di) - g(j,k,i)), &
++                         smooth_abs(g(j+dj,k+dk,i+di) - g(j,k,i))))
+           enddo
+         enddo
+       enddo

@@ -1,0 +1,131 @@
+{
+  "schema": "srmhd-density-diffusion-probe-spec-v1",
+  "classification": "exploratory_scalar_mechanism_probe",
+  "native_solver_runs": 0,
+  "scope": "1D periodic density-only collocation; no MHD, heat bath, recovery, forcing or MPI validation",
+  "grid": {
+    "N": 32,
+    "length": "2*pi",
+    "density_filter": false,
+    "derivative_nyquist_zero": true,
+    "hyper_nyquist_zero": false
+  },
+  "operator": {
+    "hyper_exponent": 4,
+    "maximum_rate": 16.0,
+    "definition": "L=-rate(k), rate(k)=maximum_rate*(abs(k)/(N/2))**(2*hyper_exponent)"
+  },
+  "initial_density": {
+    "mean": 1.0,
+    "cosine_amplitude": 0.6,
+    "cosine_mode": 8,
+    "sine_amplitude": 0.15,
+    "sine_mode": 4,
+    "analytic_lower_bound": 0.25
+  },
+  "velocities": [
+    0.0,
+    0.25
+  ],
+  "end_time": 1.0,
+  "steps": [
+    32,
+    64,
+    128
+  ],
+  "methods": [
+    "legacy_log_ifrk",
+    "conservative_log_rk",
+    "conservative_log_ifrk",
+    "conservative_D_rk",
+    "conservative_D_ifrk"
+  ],
+  "rk": {
+    "source": "src/advance_common.F90",
+    "stages": [
+      0.0,
+      "2/3",
+      "2/3"
+    ],
+    "budget_weights": [
+      "1/4",
+      "3/16",
+      "9/16"
+    ]
+  },
+  "counterexample": {
+    "N": 4,
+    "hyper_exponent": 4,
+    "maximum_rate": 1.0,
+    "epsilon": "2**-12",
+    "initial_density": [
+      "epsilon",
+      "epsilon",
+      1.0,
+      "epsilon"
+    ],
+    "time": "1/64",
+    "opposite_generator_coefficient": "-127/512",
+    "expected": "negative exact D at index0; no unconditional positivity guarantee"
+  },
+  "gates": {
+    "scaled_semidiscrete_mass_rate_eps": 256,
+    "constant_state_eps": 256,
+    "legacy_diffusion_oracle_eps": 8192,
+    "rate_denominator": "sum(abs(D*rhs_log)), protected by machine tiny only for normalization",
+    "state_relative_error_max_finest": 0.0001,
+    "convergence_ratio_lower": 5.0,
+    "convergence_ratio_upper": 12.0,
+    "roundoff_error_eps": 8192,
+    "mass_reduction_factor": 0.1,
+    "mass_comparison_floor_eps": 8192,
+    "all_benign_stages_strictly_positive": true,
+    "all_arrays_finite": true,
+    "lnD_abs_abort": 100.0,
+    "production_adoption_allowed": false
+  },
+  "decisions": {
+    "probe_integrity": "exact references, guards, source hashes and algebraic identities must pass",
+    "benign_eligibility": "candidate errors converge or are roundoff limited, finest error meets gate, and finest mass drift is reduced against legacy under the two velocities",
+    "counterexample": "expected rejection of universal positive claim; retain negative reference value",
+    "failed_or_inconclusive": "do not tune gates after result, do not modify production, retain outputs"
+  },
+  "runtime": {
+    "resource": "cpu_4",
+    "slots": 4,
+    "hosts": 1,
+    "max_jobs": 1,
+    "h_rt_seconds": 900,
+    "workflow_timeout_seconds": 720,
+    "scientific_timeout_seconds": 600,
+    "native_solver_runs_max": 0,
+    "retry": false,
+    "resume": false
+  },
+  "constraints": [
+    "no density floor",
+    "no clipping",
+    "no global mass renormalization",
+    "no output replacement",
+    "no local science",
+    "no auto qsub"
+  ],
+  "baseline_sources": {
+    "src/advance_common.F90": "c8c4cea905fa11df5fb06bbe188c72397d3cac5988325af4de40a297f0d0a9c2",
+    "src/model/SRMHD_COMP_ISOTH/advance.F90": "aa142ba939eb055491dd880488cfae56248d7f5b018ef04c6a9315373ba4eeda",
+    "src/model/SRMHD_COMP_ISOTH/srmhd_reg.F90": "0fcb09b6b95256c6254634ca493d6576b0eb85fb54edcdcfa2ce65b5409851a3"
+  },
+  "interpretation": {
+    "legacy_log_ifrk": "different semi-discrete equation: exactD discrepancy is model_difference, not legacy truncation error; v0 has exact-log oracle",
+    "conservative_log_rk": "L(D)/D is explicit and does not inherit integrating-factor stability",
+    "conservative_D_rk": "explicit density control, linear invariant preserved up to roundoff",
+    "conservative_D_ifrk": "density integrating-factor control, linear invariant preserved up to roundoff but no unconditional positivity",
+    "conservative_log_ifrk": "Retain L(s) in IF; explicit correction L(D)/D-L(s) plus conservative advection; total semidiscrete density equation equals D hyper, finite-dt mass not exact; nonlinear stiffness and positivity limitations remain"
+  },
+  "linear_stability_probe": {
+    "z": 4.0,
+    "rk3_amplification": "1-z+z*z/2-z*z*z/6",
+    "if_amplification": "exp(-z)",
+    "expected": "abs(RK3)>1 and0<IF<1; finite-dt stability differs"
+  }
+}

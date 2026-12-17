@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Guarded finer RJD-off study using immutable initial and coarse endpoint anchors."""
+import argparse
+import copy
+import hashlib
+import importlib.util
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import sys
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[2]
+SPEC=HERE/'density_split_rjd_off_fine_spec.json'
+SPEC_SHA256='475a451eee90439f1cfd499a6b27012c9af54677978785965dc4710448910ac9'
+SCHEMA='srmhd-density-split-rjd-off-fine-input-v1'
+RUN_SCHEMA='srmhd-density-split-rjd-off-fine-result-v1'
+CASEFILE='cases_density_split_rjd_off_fine.txt'
+CONTEXT='rjd_off_fine_context.json'
+POSTCHECK='postcheck_density_split_rjd_off_fine.json'
+SUMMARY='summary_density_split_rjd_off_fine.json'
+sp=importlib.util.spec_from_file_location('_off_stdlib_metadata',HERE/'density_split_dt.py')
+D=importlib.util.module_from_spec(sp);sp.loader.exec_module(D)
+E=D.E
+need,plain,relative,safe=E.need,E.plain,E.relative,E.safe
+descriptor,strict_json,pinned=E.descriptor,E.strict_json,E.pinned
+write_json,write_new,copy_new=E.write_json,E.write_new,E.copy_new
+FIELDS,INPUTS=E.FIELDS,E.INPUTS
+
+
+def read_spec():return pinned(SPEC,SPEC_SHA256)
+def case_names():return list(read_spec()['case_names'])
+def column_contract():return copy.deepcopy(read_spec()['budget'])
+def verify_origin_snapshot(snapshot):return E.verify_origin_snapshot(snapshot)
+
+
+def locations(runs=None,run=None,context=None):
+    wanted=plain(ROOT/read_spec()['output'])
+    if runs is not None:need(plain(runs)==wanted,'noncanonical off output root')
+    if run is not None:
+        p=plain(run);need(p.parent==wanted and p.name in case_names(),'noncanonical off case')
+    if context is not None:need(plain(context)==wanted/CONTEXT,'noncanonical off context')
+    return wanted
+
+
+def compute_guard(environ=None,system=None,isolated=None,no_bytecode=None,root=None,cwd=None):
+    e=os.environ if environ is None else environ;r=plain(ROOT if root is None else root)
+    need((sys.flags.isolated if isolated is None else isolated)==1 and bool(sys.dont_write_bytecode if no_bytecode is None else no_bytecode),'compute requires -I -B')
+    need((platform.system() if system is None else system)=='Linux' and str(r)==read_spec()['remote_root'] and plain(Path.cwd() if cwd is None else cwd)==r,'exact dedicated off compute root/cwd required')
+    need(e.get('NSLOTS')=='4' and e.get('NHOSTS')=='1' and re.fullmatch('[1-9][0-9]*',e.get('JOB_ID','')),'allocated4slots/1host required')
+
+
+def source_authority(path,pin):
+    s=read_spec();sources=pinned(path,pin)
+    need(type(sources) is dict and len(sources)==352 and set(sources)==set(s['runtime_source_paths']),'exact352 source pool required')
+    for n,h in sources.items():
+        relative(n);need(type(h) is str and re.fullmatch('[0-9a-f]{64}',h) and descriptor(safe(ROOT,n))['sha256']==h,'runtime source changed')
+    need(all(sources.get(n)==h for n,h in s['baseline_sources'].items()),'frozen baseline348 changed')
+    return sources
+
+
+def on_origin_data():
+    rule=read_spec()['on_authority'];root=plain(rule['root']);mf=safe(root,rule['manifest']);data=pinned(mf,rule['manifest_sha256'])
+    need(all(data.get(k)==v for k,v in rule['identity'].items()) and data['operational_success'] is True,'on manifest identity/success differs')
+    sources=pinned(safe(root,rule['source_manifest']),rule['source_manifest_sha256'])
+    need(len(sources)==344 and set(rule['helper_source_paths'])=={n for n in sources if Path(n).suffix in ('.py','.json')},'old project helper source set differs')
+    snapshot={str(mf):dict(path=str(mf),**descriptor(mf))}
+    for leaf in rule['selected_leaves']:
+        p=safe(root,leaf);h=descriptor(p);need(h==E.normalized_descriptor(data['files'][leaf]),'selected on artifact changed')
+        if leaf in rule['helper_source_paths']:need(h['sha256']==sources[leaf],'on source leaf differs from source map')
+        snapshot[str(p)]=dict(path=str(p),**h)
+    need(descriptor(safe(root,rule['checker_path']))['sha256']==rule['checker_sha256'],'frozen on checker differs')
+    summary_path=safe(root,rule['on_runs']+'/summary_density_split_dt.json');summary=pinned(summary_path,rule['on_summary_sha256'])
+    need(summary['pass_'] is True and summary['scientific_verdict']=='not_assessed' and summary['production_adoption'] is False,'original on summary verdict differs')
+    return dict(root=root,rule=rule,sources=sources,manifest=data,summary=summary),[snapshot[k] for k in sorted(snapshot)]
+
+
+def off_origin_data():
+    rule=read_spec()['off_authority'];root=plain(rule['root']);mf=safe(root,rule['manifest']);data=pinned(mf,rule['manifest_sha256'])
+    need(all(data.get(k)==v for k,v in rule['identity'].items()) and data['control_files']==rule['control_files'],'old off identity/control differs')
+    sources=pinned(safe(root,rule['source_manifest']),rule['source_manifest_sha256'])
+    need(len(sources)==348 and sources==read_spec()['baseline_sources'],'old off source348 differs')
+    snapshot={str(mf):dict(path=str(mf),**descriptor(mf))}
+    for leaf in rule['selected_leaves']:
+        p=safe(root,leaf);h=descriptor(p);need(h==E.normalized_descriptor(data['files'][leaf]),'selected old off artifact changed')
+        snapshot[str(p)]=dict(path=str(p),**h)
+    for name,pin in rule['control_files'].items():
+        p=safe(root,'audit/'+name);need(str(p) in snapshot and descriptor(p)['sha256']==pin,'old off control pin differs')
+    summary=pinned(safe(root,rule['off_runs']+'/summary_density_split_rjd_off_dt.json'),rule['off_summary_sha256'])
+    need(summary['pass_'] is True and summary['scientific_verdict']=='not_assessed' and summary['production_adoption'] is False and summary['RJD_disabled'] is True and summary['forcing'] is False,'old off summary verdict differs')
+    context=strict_json(safe(root,rule['off_runs']+'/rjd_off_dt_context.json'))
+    need(context['source_manifest_sha256']==rule['source_manifest_sha256'] and context['checker_sha256']==read_spec()['on_authority']['checker_sha256'],'old off context/source checker differs')
+    workflow=strict_json(safe(root,'audit/workflow_exit.json'))
+    need(workflow['status']==0 and workflow['source_commit']==rule['identity']['source_commit'] and workflow['source_manifest_sha256']==rule['source_manifest_sha256'] and all(workflow[k] is True for k in ('runtime_sources_unchanged','original_binary_unchanged','origin_selected_leaves_unchanged')),'old off terminal program proof differs')
+    cases={}
+    for name in rule['endpoint_cases']:
+        need(name in ('off_n256','off_n512'),'unknown old off endpoint')
+        cj=strict_json(safe(root,rule['off_runs']+'/'+name+'/case.json'));n=int(name.split('_n')[1]);physics=read_spec()['physics']
+        need(cj['case']==name and cj['nstep']==n and cj['dt']==physics['dt']/(n//128) and cj['t_end']==128*physics['dt'] and cj['reg_on'] is False and cj['forcing'] is False and cj['density_diffusion_form']=='split_D' and cj['budget_columns']==22,'old off endpoint controls differ')
+        need(all(cj[k]==v for k,v in physics.items() if k!='dt') and cj['exe_sha256']==read_spec()['binary']['sha256'] and cj['initial']==context['initials'][name],'old off endpoint physical annotation differs')
+        post=strict_json(safe(root,rule['off_runs']+'/'+name+'/postcheck_density_split_rjd_off_dt.json'))
+        need(post['pass_'] is True and post['case']==name and post['scientific_verdict']=='not_assessed' and post['production_adoption'] is False,'old off endpoint pass differs')
+        for leaf,h in post['observed_sha256'].items():need(data['files'][rule['off_runs']+'/'+name+'/'+leaf]['sha256']==h,'old off postcheck observed pin differs')
+        cases[name]=cj
+    need(rule['anchor_case']=='off_n512' and rule['anchor_case'] in cases,'old512 anchor required')
+    return dict(root=root,rule=rule,sources=sources,manifest=data,summary=summary,context=context,cases=cases),[snapshot[k] for k in sorted(snapshot)]
+
+
+def authenticate_origins():
+    on,on_snapshot=on_origin_data();off,off_snapshot=off_origin_data();rows=E.authenticate_origins()+on_snapshot+off_snapshot
+    by_path={r['path']:r for r in rows};return [by_path[k] for k in sorted(by_path)]
+
+
+def verify_project_imports(on,modules=None):
+    """Validate canonical project imports; never alter sys.modules or module globals."""
+    available=set(on['rule']['helper_source_paths']);basenames={Path(n).stem for n in available if n.endswith('.py')}
+    seen={}
+    for name,module in (dict(sys.modules) if modules is None else modules).items():
+        if name not in basenames:continue
+        file=getattr(module,'__file__',None);need(file is not None,'project import has no source path')
+        p=plain(file);need(on['root'] in p.parents,'project import is outside frozen on root')
+        leaf=p.relative_to(on['root']).as_posix();need(leaf in available and descriptor(safe(on['root'],leaf))['sha256']==on['sources'][leaf],'transitive project import bytes differ')
+        seen[name]=dict(path=str(p),sha256=on['sources'][leaf])
+    return seen
+
+
+def packages():
+    compute_guard();on,_=on_origin_data();path=safe(on['root'],on['rule']['checker_path'])
+    sp=importlib.util.spec_from_file_location('_read_only_frozen_on_Q',path);Q=importlib.util.module_from_spec(sp);sp.loader.exec_module(Q)
+    need(plain(Q.ROOT)==on['root'] and plain(Q.HERE)==path.parent and hasattr(Q,'check_outputs'),'old checker ROOT/API differs')
+    q=Q.packages()
+    for key,name in dict(G='gen_ic',C='srmhd_case',S3='srmhd_rhs3d',R='srmhd_reg',K='check_driven_perf').items():
+        expected=path.parent/(name+'.py');need(plain(getattr(q,key).__file__)==expected,'core scientific import path differs')
+    imports=verify_project_imports(on)
+    need(all(name in imports for name in ('gen_ic','srmhd_case','srmhd_rhs3d','srmhd_reg','check_driven_perf')),'missing canonical core project imports')
+    return Q,q,on,dict(project_imports=imports,python_version=list(sys.version_info[:3]),numpy_version=str(q.np.__version__),numpy_file=str(q.np.__file__),environment_scope='External NumPy/stdlib are environment dependencies,not old source344 files')
+
+
+def expected_case(name):
+    s=read_spec();row=next((r for r in s['matrix'] if r['case']==name),None);need(row is not None,'unknown off case')
+    cj=copy.deepcopy(s['physics']);cj.update(row)
+    cj.update(schema=SCHEMA,N=64,grid=[64]*3,nproc=4,dims=[2,2],dt=s['physics']['dt']/row['dt_div'],t_end=128*s['physics']['dt'],
+        profile='mature',diffusion='hyper',variant='split',density_diffusion_form='split_D',budget_columns=22,
+        dissip=copy.deepcopy(s['physics']['hyper']),reg_on=False,forcing=False,expected_rejection=False,rejection_marker=None,
+        exe=str(Path(s['authorities']['binary']['root'])/s['binary']['path']),exe_sha256=s['binary']['sha256'],spec_sha256=SPEC_SHA256,
+        scientific_verdict='not_assessed',production_adoption=False)
+    need(cj['dt']*cj['nstep']==cj['t_end'],'common terminal time differs');return cj
+
+
+def namelist(cj,C):
+    need(D.read_spec()['fixed_forcing']==read_spec()['fixed_forcing'],'shared pure renderer forcing controls differ')
+    return D.namelist(cj,C)
+
+
+def executed_input(run,cj,C):
+    wanted=C.render(namelist(cj,C)).splitlines();actual=safe(run,'calliope_run.in').read_text().splitlines();need(len(actual)==len(wanted),'executed input shape differs');count=0
+    for a,b in zip(actual,wanted):
+        if re.fullmatch(r'\s*max_wall_time\s*=.*',b):
+            m=re.fullmatch(r'\s*max_wall_time\s*=\s*([+0-9.eEdD-]+)\s*',a);need(m is not None and math.isfinite(float(m[1].lower().replace('d','e'))) and float(m[1].lower().replace('d','e'))>0,'invalid executed wall allowance');count+=1
+        else:need(a==b,'executed physical input differs')
+    need(count==1,'one executed wall allowance required')
+
+
+def anchor_off_case(off):
+    name=off['rule']['anchor_case'];need(name=='off_n512' and name in off['cases'],'old512 initial anchor required')
+    cj=off['cases'][name];need(cj['case']==name and cj['nstep']==512,'anchor case identity differs')
+    return copy.deepcopy(cj)
+
+
+def reference_initial_row(off,newdt):
+    need(type(newdt) in (int,float) and math.isfinite(newdt) and newdt>0,'positive finite new dt required')
+    row=copy.deepcopy(anchor_off_case(off)['initial']['initial_cons'])
+    need(type(row) is list and len(row)==27 and all(type(x) in (int,float) and math.isfinite(x) for x in row) and row[0]==0 and row[1]>0,'old512 initial row invalid')
+    row[1]=newdt
+    return row
+
+
+def verify_off_ic_descriptors(off,newrun):
+    """Bind new IC8 to the authenticated old512 manifest, without an old check."""
+    E.ic_leaves(newrun)
+    prefix=off['rule']['off_runs']+'/'+off['rule']['anchor_case']+'/ic/'
+    for field in FIELDS+('time',):
+        leaf=field+'.dat';old=E.normalized_descriptor(off['manifest']['files'][prefix+leaf])
+        need(descriptor(safe(newrun,'ic/'+leaf))==old,'old512/new IC descriptor differs')
+
+
+def prepare(source_manifest,source_sha256,out_dir):
+    compute_guard();out=locations(runs=out_dir);need(not out.exists() and out.parent.is_dir(),'fresh canonical output required')
+    source_authority(source_manifest,source_sha256);snapshot=authenticate_origins();origins,_=E.origin_data();binary=E.binary_authority(origins);s=read_spec()
+    need(s['authorities']==E.read_spec()['authorities'] and s['binary']==E.read_spec()['binary'],'fixed binary/donor authority differs')
+    donor=origins['donor']['root'];original_physics=D.read_spec()['physics'];donor_case=strict_json(safe(donor,s['donor_case']+'/case.json'))
+    need(all(donor_case[k]==v for k,v in original_physics.items()),'immutable original donor physical controls differ')
+    Q,q,on,environment=packages();off,_=off_origin_data();anchor=anchor_off_case(off)
+    source=off['root']/off['rule']['off_runs']/off['rule']['anchor_case']/'ic';zero=safe(source,'time.dat');need(E.read_time(zero)==[0.,0.],'old512 zero clock differs')
+    out.mkdir()
+    try:
+        copy_new(source_manifest,out/'runtime_source_manifest.json');write_json(out/'origin_snapshot.json',snapshot)
+        initials={};common=None
+        for name in case_names():
+            cj=expected_case(name);run=out/name;run.mkdir();(run/'ic').mkdir()
+            for f in FIELDS:copy_new(safe(source,f+'.dat'),run/'ic'/(f+'.dat'))
+            copy_new(zero,run/'ic/time.dat');verify_off_ic_descriptors(off,run)
+            g,u=E.read_ic(run,cj,q);m=Q.make_map(cj,g);filtered=m.filter_state(u);p=m.prim(filtered);mon=m.monitors(p)
+            filter_report=dict(conserved_fourier_max_abs_by_field={f:float(q.np.abs(filtered[i]-u[i]).max()) for i,f in enumerate(FIELDS)},classification='reported_only')
+            try:
+                raw=m.prim(u);filter_report['primitive']=dict(available=True,max_abs={k:float(q.np.abs(p[k]-raw[k]).max()) for k in ('D','rho','W','v','B','S')})
+            except (ValueError,q.S3.MapError,FloatingPointError) as error:filter_report['primitive']=dict(available=False,reason=type(error).__name__)
+            physical=dict(M0=mon['M'],E0=mon['E'],filter_report=filter_report);need(common is None or common==physical,'common off initial physical state differs');common=physical
+            initial=dict(physical,initial_cons=m.cons_row(0.,cj['dt'],mon,mon['M']))
+            delta=q.K.physical_rows(q.np.asarray([initial['initial_cons']]),q.np.asarray([reference_initial_row(off,cj['dt'])]),max(abs(mon['M']),abs(mon['E']),1.))
+            initial['anchor_off512_physical_max_abs']=delta
+            cj['initial']=initial;initials[name]=initial
+            write_json(run/'case.json',cj);write_new(run/'nproc','4\n');write_new(run/'exe',binary['path']+'\n');write_new(run/'calliope.in',q.C.render(namelist(cj,q.C)))
+        write_new(out/CASEFILE,'\n'.join(case_names())+'\n')
+        write_json(out/'input_provenance.json',dict(fields={f:dict(path=str(source/(f+'.dat')),**descriptor(source/(f+'.dat'))) for f in FIELDS},original_mature_time=dict(path=str(donor/s['donor_case']/'restart/time.dat'),**descriptor(safe(donor,s['donor_case']+'/restart/time.dat'))),copied_zero_time=dict(path=str(zero),**descriptor(zero)),off_manifest_sha256=s['off_authority']['manifest_sha256'],anchor_case=off['rule']['anchor_case'],old_on_raw_fields_reanalyzed=False,original_trajectory_continuation=False))
+        names={'runtime_source_manifest.json','origin_snapshot.json','input_provenance.json',CASEFILE}|{n+'/'+leaf for n in case_names() for leaf in INPUTS}
+        context=dict(schema=SCHEMA,pass_=True,spec_sha256=SPEC_SHA256,source_manifest_sha256=source_sha256,case_names=case_names(),binary=binary,origin_snapshot=snapshot,input_snapshot={n:descriptor(safe(out,n)) for n in names},initials=initials,anchor_off_case_metadata=anchor,off_manifest_sha256=s['off_authority']['manifest_sha256'],off_summary_sha256=s['off_authority']['off_summary_sha256'],on_manifest_sha256=s['on_authority']['manifest_sha256'],on_summary_sha256=s['on_authority']['on_summary_sha256'],checker_sha256=s['on_authority']['checker_sha256'],environment=environment,RJD_disabled=True,forcing=False,old_off_reference_reused=True,common_terminal_time=expected_case(case_names()[0])['t_end'],native_executions=0,build_executions=0,production_adoption=False)
+        write_json(out/CONTEXT,context);pin=descriptor(out/CONTEXT)['sha256'];verify(out,out/CONTEXT,pin,True);need(verify_origin_snapshot(snapshot)['pass_'],'origin changed during prepare')
+        return dict(pass_=True,runs=str(out),context=str(out/CONTEXT),sha256=pin,cases=2,native_executions=0,build_executions=0)
+    except Exception as error:
+        write_json(out/'prepare_failure.json',dict(pass_=False,error_type=type(error).__name__,message=str(error)[:180],partial_outputs_preserved=True,production_adoption=False));raise
+
+
+def read_context(runs,context,pin,fresh=False):
+    compute_guard();locations(runs=runs,context=context);runs=plain(runs);d=pinned(context,pin);s=read_spec()
+    need(d['schema']==SCHEMA and d['pass_'] is True and d['spec_sha256']==SPEC_SHA256 and d['case_names']==case_names() and d['RJD_disabled'] is True and d['forcing'] is False and d['old_off_reference_reused'] is True and d['production_adoption'] is False,'fine context scope differs')
+    need(d['on_manifest_sha256']==s['on_authority']['manifest_sha256'] and d['on_summary_sha256']==s['on_authority']['on_summary_sha256'] and d['checker_sha256']==s['on_authority']['checker_sha256'],'on reference pins differ')
+    need(d['off_manifest_sha256']==s['off_authority']['manifest_sha256'] and d['off_summary_sha256']==s['off_authority']['off_summary_sha256'],'old off reference pins differ')
+    source_authority(safe(runs,'runtime_source_manifest.json'),d['source_manifest_sha256']);snapshot=authenticate_origins();need(snapshot==d['origin_snapshot'],'origin authority changed')
+    origins,_=E.origin_data();need(E.binary_authority(origins)==d['binary'],'compiled binary authority changed')
+    expected={'runtime_source_manifest.json','origin_snapshot.json','input_provenance.json',CASEFILE}|{n+'/'+leaf for n in case_names() for leaf in INPUTS};need(set(d['input_snapshot'])==expected,'immutable off input set differs')
+    for n,h in d['input_snapshot'].items():need(descriptor(safe(runs,n))==h,'immutable off input changed')
+    need(strict_json(runs/'origin_snapshot.json')==snapshot and (runs/CASEFILE).read_text().splitlines()==case_names(),'snapshot/case order differs')
+    need({p.name for p in runs.iterdir() if p.is_dir()}==set(case_names()),'exact off case directories required')
+    if fresh:need({p.name for p in runs.iterdir()}=={CONTEXT,'runtime_source_manifest.json','origin_snapshot.json','input_provenance.json',CASEFILE}|set(case_names()),'off output root is not fresh')
+    Q,q,on,environment=packages();off,_=off_origin_data();donor=origins['donor']['root'];source=donor/s['donor_case']/'restart';zero=safe(donor,s['donor_case']+'/ic/time.dat')
+    need(set(d['initials'])==set(case_names()) and d['anchor_off_case_metadata']==anchor_off_case(off) and d['common_terminal_time']==expected_case(case_names()[0])['t_end'],'initial/terminal anchor metadata differs')
+    first=d['initials'][case_names()[0]]
+    for name in case_names():
+        run=runs/name;cj=strict_json(safe(run,'case.json'));wanted=expected_case(name);initial=d['initials'][name]
+        need(set(cj)==set(wanted)|{'initial'} and all(cj[k]==v for k,v in wanted.items()) and cj['initial']==initial,'canonical fine case metadata differs')
+        need(all(initial[k]==first[k] for k in ('M0','E0','filter_report')) and initial['initial_cons'][:1]+initial['initial_cons'][2:]==first['initial_cons'][:1]+first['initial_cons'][2:] and initial['initial_cons'][1]==cj['dt'],'common off initial physical row differs')
+        need((run/'nproc').read_text()=='4\n' and (run/'exe').read_text()==d['binary']['path']+'\n' and (run/'calliope.in').read_text()==q.C.render(namelist(cj,q.C)),'canonical off physical/exe input differs')
+        verify_off_ic_descriptors(off,run)
+        for f in FIELDS:need(descriptor(safe(run,'ic/'+f+'.dat'))==descriptor(safe(source,f+'.dat')),'same raw mature donor fields required')
+        need(descriptor(safe(run,'ic/time.dat'))==descriptor(zero),'same derived zero clock required')
+        if fresh:need({p.name for p in run.iterdir()}=={'ic','case.json','calliope.in','nproc','exe'},'off case is not fresh')
+    return d,Q,q,off,environment
+
+
+def verify(runs,context,pin,fresh=False):
+    read_context(runs,context,pin,fresh);return dict(pass_=True,cases=2,fresh=bool(fresh),native_executions=0,production_adoption=False)
+
+
+def process_metadata(run,cj,status):
+    a,p=strict_json(safe(run,'attempt.json')),strict_json(safe(run,'process_exit.json'))
+    need(a==dict(ordinal=case_names().index(run.name)+1,native_runs=1,resolved_origin_exe=cj['exe'],exe_sha256=cj['exe_sha256'],nstep=cj['nstep'],input_sha256=descriptor(safe(run,'calliope.in'))['sha256'],retry=False,independent_zero_origin=True),'off native attempt authority differs')
+    need(set(p)=={'status','timed_out','elapsed_s'} and type(p['status']) is int and p['status']==0 and p['timed_out'] is False and type(p['elapsed_s']) in (int,float) and math.isfinite(p['elapsed_s']) and p['elapsed_s']>=0 and status=='exit 0','off native process failed/timed out');return dict(attempt=a,process=p)
+
+
+def ensure_reg_absent(run):
+    need(not plain(Path(run)/'reg.dat').exists(),'off reg.dat must be absent,including aliases')
+
+
+def signed_report(run,cj,np):
+    cons=np.atleast_2d(np.loadtxt(safe(run,'conservation.dat')));b=np.atleast_2d(np.loadtxt(safe(run,'budget.dat')));need(b.shape==(cj['nstep'],22),'off budget22 required');dt=b[:,1];integral=lambda x:float(np.sum(x*dt));cols=column_contract()['rate_columns_one_based'];alias=b[:,9]-b[:,21]
+    report=dict(mass_change=float(cons[-1,2]-cons[0,2]),mass_drift_over_M0=float((cons[-1,2]-cons[0,2])/cons[0,2]),native_M0=float(cons[0,2]),N_inclusive=integral(b[:,3]),IF=integral(b[:,4]),correction_mass=integral(b[:,20]),mass_time_residual=integral(b[:,5]),energy_change=float(cons[-1,7]-cons[0,7]),energy_N_inclusive=integral(b[:,7]),energy_IF=integral(b[:,10]),qW=integral(b[:,8]),correction_energy=integral(b[:,21]),pure_alias=integral(alias),energy_time_residual=integral(b[:,11]),direct_RJD_mass=None,direct_RJD_energy=None,RJD_fields='not_present_disabled',correction_inside_N=True,rate_columns_one_based=cols,signed_integral_by_column=[integral(b[:,i-1]) for i in cols],endpoint_energies_not_rates=[float(b[0,18]),float(b[-1,19])],semidiscrete_mass_rate_max_abs=float(np.abs(b[:,3]+b[:,4]).max()),integral_N_plus_IF=integral(b[:,3]+b[:,4]),mass_telescoping_error=integral(b[:,2])-float(cons[-1,2]-cons[0,2]),energy_telescoping_error=integral(b[:,6])-float(cons[-1,7]-cons[0,7]),finite_dt_exact_mass_claim=False,classification='reported_only')
+    return E.json_finite_record(report)
+
+
+def check(run,context,pin):
+    compute_guard();locations(run=run,context=context);run=plain(run);result=dict(schema=RUN_SCHEMA,case=run.name,pass_=False,notes=[],native_status=dict(state='not_established'),RJD_disabled=True,scientific_verdict='not_assessed',production_adoption=False)
+    try:
+        d,Q,q,off,environment=read_context(run.parent,context,pin);cj=strict_json(safe(run,'case.json'));executed_input(run,cj,q.C)
+        text=safe(run,'calliope.out.std').read_text(errors='replace');status=safe(run,'exit_status').read_text().strip();complete=status=='exit 0' and Q.STEPS_RE.findall(text)==[str(cj['nstep'])];failure=q.K.parse_failure(text,status,complete=complete);failure=json.loads(json.dumps(failure,allow_nan=True),parse_constant=lambda x:x)
+        result['native_status']=dict(state='complete' if complete else 'failed_or_incomplete',complete=complete,exit_status=status,failure=failure,density_correction=E.failure_evidence(run,text))
+        need(complete and failure['cause'] is None,'off native normal completion failed');process=process_metadata(run,cj,status)
+        ensure_reg_absent(run)
+        need(re.findall(r'forcing: nk_stir = (\d+) modes per field, stir_seed = (\d+)',text)==[('0','314159')],'disabled forcing initialization differs')
+        g,u=E.read_ic(run,cj,q);body=Q.check_outputs(run,cj,g,u);E.json_finite_record(body);result['implementation_check']=body;need(body['pass_'] is True,'frozen on-origin checker failed for off input')
+        need(body['stats']==dict(reg_on=False,calls=0,active_calls=0,invalid_calls=0,max_nu_ratio=0.),'RJD disabled stats differ')
+        m=Q.make_map(cj,g);_,final=q.K.read_state(run,cj);mon0=m.monitors(m.prim(m.filter_state(u)));mon1=m.monitors(m.prim(final));scale=max(abs(mon0['M']),abs(mon0['E']),1.);cons=q.np.atleast_2d(q.np.loadtxt(safe(run,'conservation.dat')))
+        own_error=q.K.physical_rows(cons[[0]],q.np.asarray([cj['initial']['initial_cons']]),scale);anchor_error=q.K.physical_rows(cons[[0]],q.np.asarray([reference_initial_row(off,cj['dt'])]),scale)
+        recovery_reference=dict(native_saved_nit_max=float(cons[:,23].max()),native_saved_nit_mean_max=float(cons[:,24].max()),native_final_nit_max=float(cons[-1,23]),native_final_nit_mean=float(cons[-1,24]),recovered_initial_nit_max=mon0['nit_max'],recovered_initial_nit_mean=mon0['nit_mean'],recovered_final_nit_max=mon1['nit_max'],recovered_final_nit_mean=mon1['nit_mean'],recovery_residual=dict(available=False,reason='Frozen Map.prim/checker returns no recovery residual'),classification='reference_only_not_an_error_bound')
+        if_rate_reference=dict(max_dt_density_rate=float(q.np.max(cj['dt']*m.rate[0])),scope='Full density Fourier rate including Nyquist; not C Jacobian/effective-populated-mode stiffness bound or asymptotic guarantee',classification='reported_only_no_gate')
+        details=dict(context_sha256=pin,signed_budget=signed_report(run,cj,q.np),process_metadata=process,environment=environment,initial_own_physical_max_abs=own_error,initial_anchor_off512_physical_max_abs=anchor_error,recovery_reference=recovery_reference,if_rate_reference=if_rate_reference,
+            state_observations=dict(scope='recovered initial/final and native saved endpoints; not all-stage extrema',recovered_initial={k:mon0[k] for k in ('rho_min','rho_max','D_min','D_max','W_max','v_max')},recovered_final={k:mon1[k] for k in ('rho_min','rho_max','D_min','D_max','W_max','v_max')},native_saved=dict(rho_min=float(cons[:,17].min()),rho_max=float(cons[:,18].max()),D_min=float(cons[:,19].min()),D_max=float(cons[:,20].max()),W_max=float(cons[:,21].max()),v_max=float(cons[:,22].max()))),
+            observed_sha256={n:descriptor(safe(run,n))['sha256'] for n in ('conservation.dat','budget.dat','cfl.dat','calliope.out.std','calliope_run.in','exit_status','attempt.json','process_exit.json')+tuple('restart/'+f+'.dat' for f in FIELDS+('time',))})
+        E.json_finite_record(details);need(verify_origin_snapshot(d['origin_snapshot'])['pass_'],'origin changed during off check');result.update(details,pass_=True)
+    except Exception as error:result['pass_']=False;result['notes'].append(type(error).__name__+': '+str(error)[:180])
+    return result
+
+
+def scalar_ratio(a,b):return a/b if b else None
+
+
+def self_convergence(runs,Q,q,off):
+    compute_guard();snapshot=authenticate_origins();need(verify_origin_snapshot(snapshot)['pass_'],'origin changed before endpoint comparison')
+    np=q.np;states={};observed={};reference={}
+    triples={key:list(read_spec()['comparison'][key]) for key in ('primary','secondary')}
+    names=list(dict.fromkeys(triples['secondary']+triples['primary']))
+    for name in names:
+        old=name in off['cases'];run=off['root']/off['rule']['off_runs']/name if old else runs/name
+        cj=copy.deepcopy(off['cases'][name]) if old else expected_case(name)
+        g,u=q.K.read_state(run,cj);m=Q.make_map(cj,g);p=m.prim(u)
+        states[name]=dict(primitive=dict(lnrho=np.log(p['rho']),velocity=p['v'],magnetic_over_fixed_donor_B0=p['B']/cj['B0']),stored=dict(lnD=p['w'][0],momentum_code_units=p['w'][1:4],magnetic_over_fixed_donor_B0=p['w'][4:7]/cj['B0']))
+        observed[name]=dict(origin='old_off' if old else 'new_fine',restart_sha256={f:descriptor(safe(run,'restart/'+f+'.dat'))['sha256'] for f in FIELDS+('time',)})
+        reference[name]=dict(terminal_nit_max=float(p['nit'].max()),terminal_nit_mean=float(np.mean(p['nit'])),recovery_residual=dict(available=False,reason='Frozen Map.prim returns no residual'),max_dt_density_rate=float(np.max(cj['dt']*m.rate[0])),IF_rate_scope='Full density Fourier rate including Nyquist; not C Jacobian/effective-populated-mode stiffness bound or asymptotic guarantee',classification='reference_only_not_an_error_bound',additional_recovery_for_stored_comparison=False)
+    def comparison(names,kind):
+        fields={}
+        for field in states[names[0]][kind]:
+            a,b,c=(states[name][kind][field] for name in names)
+            lo=float(np.sqrt(np.mean((a-b)**2)));hi=float(np.sqrt(np.mean((b-c)**2)));ratio=scalar_ratio(lo,hi)
+            fields[field]=dict(coarse_half_L2=lo,half_quarter_L2=hi,ratio=ratio,observed_order=math.log2(ratio) if ratio is not None and ratio>0 else None)
+        return dict(cases=names,fields=fields,classification='reported_only',accuracy_gate=False,resolution_status='unclassified_no_certified_primitive_error_bound',roundoff_recovery_sensitivity=True,interpolation=False,extra_filter=False)
+    result={key:dict(primitive=comparison(triple,'primitive'),stored=comparison(triple,'stored')) for key,triple in triples.items()}
+    need(verify_origin_snapshot(snapshot)['pass_'],'origin changed during endpoint comparison')
+    return E.json_finite_record(dict(method='split_RJD_off_finer',**result,endpoint_observed_sha256=observed,recovery_reference=reference,stored_scope='Uses the same prim result w; no second recovery or extra filter for stored fields.',classification='reported_only_no_p_or_mass_gate',resolution_status='unclassified_no_certified_primitive_error_bound',roundoff_recovery_sensitivity=True))
+
+
+def quoted_off(off):
+    s=off['summary']
+    return dict(summary_sha256=off['rule']['off_summary_sha256'],manifest_sha256=off['rule']['manifest_sha256'],source_manifest_sha256=off['rule']['source_manifest_sha256'],original_128_256_512_self_convergence=copy.deepcopy(s['self_convergence_off']),cases=[dict(case=r['case'],signed_budget=copy.deepcopy(r['signed_budget']),stats=copy.deepcopy(r['implementation_check']['stats'])) for r in s['cases']],scheduler_completion_confirmed=False,accounting_collected=False,old_job_queries=0,classification='quoted_original_producer_values_only',raw128_reanalyzed=False,original_decision_changed=False)
+
+
+def analyze(runs,context,pin):
+    compute_guard();locations(runs=runs,context=context);runs=plain(runs);d,Q,q,off,environment=read_context(runs,context,pin);records=[]
+    for name in case_names():
+        result=check(runs/name,context,pin);records.append(result)
+        if result['pass_'] is not True:break
+    passed=len(records)==2 and all(r['pass_'] is True for r in records);conv=None;notes=[]
+    if passed:
+        try:conv=self_convergence(runs,Q,q,off)
+        except Exception as error:passed=False;notes.append(type(error).__name__+': '+str(error)[:180])
+    return dict(schema=RUN_SCHEMA,pass_=passed,cases=records,context_sha256=pin,self_convergence_off_fine=conv,old_off_reference=quoted_off(off),notes=notes,environment=environment,native_runs_observed=sum((runs/n/'attempt.json').is_file() for n in case_names()),build_executions=0,forcing=False,RJD_disabled=True,old_off_reference_reused=True,same_common_terminal_time=True,primary_triple=list(read_spec()['comparison']['primary']),secondary_triple=list(read_spec()['comparison']['secondary']),resolution_status='unclassified_no_certified_primitive_error_bound',roundoff_recovery_sensitivity=True,scientific_verdict='not_assessed',production_adoption=False)
+
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='command',required=True)
+    p=sub.add_parser('prepare')
+    for key in ('source-manifest','out-dir'):p.add_argument('--'+key,type=Path,required=True)
+    p.add_argument('--source-sha256',required=True)
+    p=sub.add_parser('verify');p.add_argument('--runs',type=Path,required=True);p.add_argument('--fresh',action='store_true')
+    p=sub.add_parser('check');p.add_argument('run',type=Path)
+    p=sub.add_parser('analyze');p.add_argument('--runs',type=Path,required=True)
+    for cmd in ('verify','check','analyze'):
+        sub.choices[cmd].add_argument('--context',type=Path,required=True);sub.choices[cmd].add_argument('--sha256',required=True)
+    a=parser.parse_args(argv)
+    if a.command=='prepare':locations(runs=a.out_dir);result=prepare(a.source_manifest,a.source_sha256,a.out_dir)
+    elif a.command=='verify':locations(runs=a.runs,context=a.context);result=verify(a.runs,a.context,a.sha256,a.fresh)
+    elif a.command=='check':locations(run=a.run,context=a.context);result=check(a.run,a.context,a.sha256);write_json(a.run/POSTCHECK,result)
+    else:locations(runs=a.runs,context=a.context);result=analyze(a.runs,a.context,a.sha256);write_json(a.runs/SUMMARY,result)
+    print(json.dumps(result if a.command=='prepare' else dict(pass_=result['pass_'],command=a.command,production_adoption=False),allow_nan=False,sort_keys=True))
+    return 0 if result['pass_'] is True else 1
+if __name__=='__main__':raise SystemExit(main())

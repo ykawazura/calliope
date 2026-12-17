@@ -1,0 +1,5 @@
+{
+  "input_source": "tests/SRMHD_COMP_ISOTH/runs/a1a3/a3/cp_cold_s100_eta0.5/n2/calliope.in",
+  "initial_condition": "tests/SRMHD_COMP_ISOTH/runs/a1a3/a3/cp_cold_s100_eta0.5/n2/ic",
+  "input_sha256": "8400d4a7da83a8b5cd1214c62287b865ac6f2bb25d72f6514e7f292cd9ff0423"
+}

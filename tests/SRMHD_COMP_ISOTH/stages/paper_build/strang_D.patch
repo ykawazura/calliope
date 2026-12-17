@@ -1,0 +1,364 @@
+--- a/src/model/SRMHD_COMP_ISOTH/params.F90
++++ b/src/model/SRMHD_COMP_ISOTH/params.F90
+@@ -46,7 +46,7 @@
+ 
+   ! numerics (state = (ln D, S, B))
+   logical  :: filter_lnD, filter_mom, filter_mag ! apply the dealiasing filter to each state after each RK stage
+-  character(len=16) :: density_diffusion_form ! log (legacy), split_D: IF L(ln D) + explicit L(D)/D - L(ln D)
++  character(len=16) :: density_diffusion_form ! log, split_D (IF + correction), strang_D (exact density half steps)
+   real(r8) :: s_abort            ! stop if |ln D| exceeds this value
+   integer  :: debug_nan_step     ! inject NaN at this step to test the abort check (< 0: off)
+   real(r8) :: rec_tol            ! recovery: converged when |dy| <= rec_tol*y (or |G|/scale <= 4 eps)
+@@ -167,12 +167,13 @@
+       write(*,*) 'SRMHD_COMP_ISOTH: reg_C2 and cfl_reg must be > 0'
+       error stop 1
+     endif
+-    if(trim(density_diffusion_form) /= 'log' .and. trim(density_diffusion_form) /= 'split_D') then
+-      write(*,*) 'SRMHD_COMP_ISOTH: density_diffusion_form must be log or split_D'
+-      error stop 1
+-    endif
+-    if(trim(density_diffusion_form) == 'split_D' .and. filter_lnD) then
+-      write(*,*) 'SRMHD_COMP_ISOTH: split_D requires filter_lnD = F (the quotient must not be projected)'
++    if(trim(density_diffusion_form) /= 'log' .and. trim(density_diffusion_form) /= 'split_D' .and. &
++       trim(density_diffusion_form) /= 'strang_D') then
++      write(*,*) 'SRMHD_COMP_ISOTH: density_diffusion_form must be log, split_D or strang_D'
++      error stop 1
++    endif
++    if(trim(density_diffusion_form) /= 'log' .and. filter_lnD) then
++      write(*,*) 'SRMHD_COMP_ISOTH: density diffusion in D requires filter_lnD = F'
+       error stop 1
+     endif
+ 
+--- a/src/model/SRMHD_COMP_ISOTH/advance.F90
++++ b/src/model/SRMHD_COMP_ISOTH/advance.F90
+@@ -77,6 +77,9 @@
+   ! Experimental semidiscrete density diffusion: retain the log IF and add only L(D)/D - L(ln D).
+   ! The log equation is not exactly mass conservative at finite RK timestep; no density filter is allowed.
+   logical :: density_split_mode = .false., density_split_active = .false.
++  logical :: density_strang_active = .false.
++  real(r8) :: strang_lmd = 0.d0, strang_lmd_h = 0.d0
++  integer :: strang_exponent = 1, strang_unit
+   real(r8), allocatable :: density_correction_r(:,:,:)
+   complex(r8), allocatable :: density_correction_k(:,:,:)
+   real(r8) :: bgt_density(2) = 0.d0 ! RK-averaged correction mass/energy, already included in bgt(1)/bgt(3)
+@@ -92,6 +95,7 @@
+   ! extrema: max rho, -min rho, max D, -min D, max W, max |v|, max nit
+   integer, parameter :: nexm = 7
+   real(r8) :: mon_pre(nmon), ext_pre(nexm), mon_n(nmon)
++  real(r8) :: strang_mon(nmon,2), strang_ext(nexm,2)
+   real(r8) :: mass0 = 0.d0
+   logical  :: mass0_set = .false.
+ 
+@@ -125,6 +129,7 @@
+     use force, only: driven, sample_force, update_force, fmx, fmy, fmz, fmx_old, fmy_old, fmz_old
+     implicit none
+     real(r8) :: imp0(nfields), imp1(nfields), imp2(nfields), imp3(nfields)
++    real(r8) :: mon_end(nmon), ext_end(nexm)
+     complex(r8) :: ut
+     integer :: i, j, k, n
+ 
+@@ -138,11 +143,18 @@
+ 
+     call pack_state(u0)
+ 
++    if(density_strang_active) then
++      ! Close the preceding budget and accept dt at the macrostep boundary.
++      call get_nonlinear_terms(u0, 1, .true.)
++      call density_half_step(u0, dt/2.d0, 1)
++    endif
++
+     if(driven) call sample_force
+ 
+     ! Stage 1: at (u0, tsc)
+     call get_nonlinear_terms(u0, 1)
+     if(budget) then
++      if(density_strang_active) call get_monitor_sums(strang_mon(:,1), strang_ext(:,1))
+       call tmr_on(itmr_budget)
+       call stage_budget(1, u0)
+       call tmr_off(itmr_budget)
+@@ -239,12 +251,29 @@
+     endif
+ 
+     call apply_filter(u_new)
++    if(density_strang_active) then
++      call div_free(u_new(:,:,:,ibx), u_new(:,:,:,iby), u_new(:,:,:,ibz))
++      call get_nonlinear_terms(u_new, 4, .true.)
++      if(budget) call get_monitor_sums(strang_mon(:,2), strang_ext(:,2))
++      call density_half_step(u_new, dt/2.d0, 2)
++      call get_nonlinear_terms(u_new, 5, .true.)
++      if(budget) then
++        call get_monitor_sums(mon_end, ext_end)
++        if(proc0) then
++          write(strang_unit, '(100es26.17e3)') tt, dt, &
++              mon_n(imon_M), strang_mon(imon_M,:), mon_end(imon_M), &
++              mon_n(imon_E), strang_mon(imon_E,:), mon_end(imon_E), &
++              -strang_ext(4,:), -ext_end(4), -strang_ext(2,:), -ext_end(2)
++          call flush(strang_unit)
++        endif
++      endif
++    endif
+     call unpack_state(u_new)
+ 
+     tt  = tt  + dt
+     tsc = tsc + dt
+ 
+-    call div_free(bx, by, bz)
++    if(.not. density_strang_active) call div_free(bx, by, bz)
+ 
+     istep_adv = istep_adv + 1
+ 
+@@ -283,16 +312,17 @@
+     implicit none
+     real(r8) :: kmx2, kmy2, kmz2
+     integer :: i, j, k, nbase
++    logical :: density_strang_mode
+ 
+     density_split_mode = trim(density_diffusion_form) == 'split_D'
+-    if(density_split_mode .and. pruned) &
+-      call abort_run('SRMHD_COMP_ISOTH: split_D requires pruned = F and filter_lnD = F')
+-    if(density_split_mode) then
+-      if(filter_lnD) call abort_run('SRMHD_COMP_ISOTH: split_D requires filter_lnD = F')
++    density_strang_mode = trim(density_diffusion_form) == 'strang_D'
++    if(density_split_mode .or. density_strang_mode) then
++      if(pruned .or. filter_lnD) &
++        call abort_run('SRMHD_COMP_ISOTH: density diffusion in D requires pruned = F and filter_lnD = F')
+       if(any(is_nonfinite((/lmd, lmd_h/)))) &
+-        call abort_run('SRMHD_COMP_ISOTH: split_D requires finite density diffusion coefficients')
++        call abort_run('SRMHD_COMP_ISOTH: density diffusion in D requires finite density diffusion coefficients')
+       if(lmd < 0.d0 .or. lmd_h < 0.d0 .or. lmd_h_exp < 1) &
+-        call abort_run('SRMHD_COMP_ISOTH: split_D requires nonnegative density diffusion and exponent >= 1')
++        call abort_run('SRMHD_COMP_ISOTH: density diffusion in D requires nonnegative diffusion and exponent >= 1')
+     endif
+ 
+     if(trim(time_step_scheme) /= 'eSSPIFRK3') &
+@@ -304,7 +334,7 @@
+     if(s_abort > 7.d2) &
+       call abort_run('SRMHD_COMP_ISOTH: s_abort > 700 (exp(ln D) would overflow)')
+ 
+-    if(proc0 .and. .not. density_split_mode .and. (abs(lmd) > 0.d0 .or. abs(lmd_h) > 0.d0)) then
++    if(proc0 .and. .not. (density_split_mode .or. density_strang_mode) .and. (abs(lmd) > 0.d0 .or. abs(lmd_h) > 0.d0)) then
+       print *
+       print '(" SRMHD_COMP_ISOTH: WARNING: lmd or lmd_h /= 0 damps ln D (not D); M = int D changes")'
+       print *
+@@ -323,8 +353,16 @@
+     dcoef    (ibx:ibz) = eta
+     dcoef_h  (ibx:ibz) = eta_h
+     dcoef_exp(ibx:ibz) = eta_h_exp
++    if(density_strang_mode) then
++      strang_lmd = lmd
++      strang_lmd_h = lmd_h
++      strang_exponent = lmd_h_exp
++      dcoef(ilnD) = 0.d0
++      dcoef_h(ilnD) = 0.d0
++    endif
+     dissip_on = any(abs(dcoef) > 0.d0) .or. any(abs(dcoef_h) > 0.d0)
+     density_split_active = density_split_mode .and. (abs(lmd) > 0.d0 .or. abs(lmd_h) > 0.d0)
++    density_strang_active = density_strang_mode .and. (lmd > 0.d0 .or. lmd_h > 0.d0)
+     if(density_split_mode) bgt_density = 0.d0
+     if(proc0 .and. density_split_mode) &
+       print '(a)', ' SRMHD_COMP_ISOTH: experimental split_D; finite-step mass/positivity are not guaranteed'
+@@ -386,7 +424,15 @@
+       endif
+ 
+       if(budget) then
++        if(density_strang_active) then
++          call open_output_file(strang_unit, 'density_strang.dat')
++          write(strang_unit, '(a)') '# t dt M0 M_after_A1 M_before_A2 M1 E0 E_after_A1 E_before_A2 E1 '// &
++                                    'D_min_after_A1 D_min_before_A2 D_min_after_A2 '// &
++                                    'rho_min_after_A1 rho_min_before_A2 rho_min_after_A2'
++        endif
+         call open_output_file (budget_unit, 'budget.dat')
++        if(density_strang_active) &
++          write(budget_unit, '(a)') '# strang_D: mass and energy rates, residuals and endpoint energies use the central RK update.'
+         write(budget_unit, '(a)') '# one line per step [t, t+dt]; rates are sum_i b_i X_i over the RK stages, ' &
+                                 //'b = (1/4,3/16,9/16); actual = (X(t+dt) - X(t))/dt'
+         write(budget_unit, '(a)') '# 1:t 2:dt 3:dMdt_actual 4:dMdt_N(=int D dlnD/dt_N) 5:dMdt_diss 6:err_M(=3-4-5) ' &
+@@ -443,7 +489,7 @@
+ !!          the monitors and the CFL at istage <= 1.
+ !!          istage = 0: monitors and output only.
+ !-----------------------------------------------!
+-  subroutine get_nonlinear_terms(u, istage)
++  subroutine get_nonlinear_terms(u, istage, measure_only)
+     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+     use grid, only: nlx, nly, nlz, dlx, dly, dlz
+     use grid, only: ikx_st, iky_st, ikz_st, ikx_en, iky_en, ikz_en
+@@ -464,13 +510,14 @@
+     implicit none
+     complex(r8), intent(in) :: u(ikx_st:ikx_en, ikz_st:ikz_en, iky_st:iky_en, nfields)
+     integer, intent(in) :: istage
++    logical, optional, intent(in) :: measure_only
+     real(r8) :: h, rn, dV, dt_adv, dt_cfl, divb_err(2), sums(4)
+     real(r8) :: Dp, rhop, Wp, yp, resp, vv(3), Sv(3), Bv(3), Ev(3), Zp, ptot
+     real(r8) :: rD, rS(3), rB(3), num, den, qp
+     real(r8) :: lfilt, mfilt, bfilt, kxd, kyd, kzd
+     complex(r8) :: fk(nf), nlS(3), nlB(3)
+     integer :: i, j, k, n, nitp, stp, nfail
+-    logical :: first, do_write
++    logical :: first, do_write, measures, at_boundary
+ 
+     if (proc0) call put_time_stamp(timer_nonlinear_terms)
+ 
+@@ -478,6 +525,10 @@
+     rn = 1.d0/(dble(nlx)*dble(nly)*dble(nlz))
+     dV = dlx*dly*dlz
+     first = istage == 1 .and. istep_adv == 0
++    measures = .false.
++    if(present(measure_only)) measures = measure_only
++    at_boundary = istage <= 1
++    if(density_strang_active .and. istage == 1) at_boundary = measures
+ 
+     ! 1. State in real space (w is a copy: btran destroys its input)
+     w = u
+@@ -527,7 +578,7 @@
+     if(nfail > 0) call report_recovery_failures(istage, nfail)
+ 
+     ! 3. Monitors of the state at tt (the budget of the previous step is closed here)
+-    if(istage <= 1) then
++    if(at_boundary) then
+       call get_monitor_sums(mon_pre, ext_pre)
+       if(.not. mass0_set) then
+         mass0 = mon_pre(imon_M)
+@@ -538,7 +589,7 @@
+     endif
+ 
+     ! 4. CFL from the bound |lambda_d| <= 1 of the characteristic speeds
+-    if(istage == 1) then
++    if(istage == 1 .and. at_boundary) then
+       ! When the file 'dt_adjust' including a float number is created,
+       ! dt will be manually adjusted to that value while running.
+       call dt_adjust_while_running()
+@@ -569,7 +620,7 @@
+     endif
+ 
+     ! 5. Output of the state at tt
+-    if(istage <= 1 .and. cons_on) then
++    if(at_boundary .and. cons_on) then
+       if(cons_every) then
+         do_write = .true.
+       else
+@@ -590,7 +641,7 @@
+       endif
+     endif
+ 
+-    if(istage == 0) then
++    if(istage == 0 .or. measures) then
+       if (proc0) call put_time_stamp(timer_nonlinear_terms)
+       return
+     endif
+@@ -783,6 +834,58 @@
+     if (proc0) call put_time_stamp(timer_nonlinear_terms)
+ 
+   end subroutine get_nonlinear_terms
++
++
++  subroutine density_half_step(u, duration, half)
++    use grid, only: nlx, nly, nlz, kx, ky, kz, k2_max
++    use grid, only: ikx_st, ikx_en, iky_st, iky_en, ikz_st, ikz_en
++    use mp, only: proc0, sum_allreduce
++    use time_stamp, only: put_time_stamp, timer_fft
++    use srmhd_util, only: abort_run, is_nonfinite
++    implicit none
++    complex(r8), intent(inout) :: u(ikx_st:ikx_en, ikz_st:ikz_en, iky_st:iky_en, nfields)
++    real(r8), intent(in) :: duration
++    integer, intent(in) :: half
++    real(r8) :: rn, k2r, attenuation
++    integer :: i, j, k, nfail
++
++    ! The immediately preceding recovery supplies D and its real logarithm.
++    ! Scratch flux planes may be reused here, including the destructive FFT inputs.
++    rn = 1.d0/(dble(nlx)*dble(nly)*dble(nlz))
++    f_r(:,:,:,1) = w_r(:,:,:,ilnD)
++    g_r(:,:,:,1) = D_r
++    if(proc0) call put_time_stamp(timer_fft)
++    call p3dfft_ftran_r2c(f_r(:,:,:,1), f(:,:,:,1), 'fft')
++    call p3dfft_ftran_r2c(g_r(:,:,:,1), g(:,:,:,1), 'fft')
++    if(proc0) call put_time_stamp(timer_fft)
++    !$omp parallel do private(i, k, k2r, attenuation) schedule(static)
++    do j = iky_st, iky_en
++      do k = ikz_st, ikz_en
++        do i = ikx_st, ikx_en
++          k2r = (kx(i)**2 + ky(j)**2 + kz(k)**2)/k2_max
++          attenuation = exp(-duration*(strang_lmd*k2r + strang_lmd_h*k2r**strang_exponent))
++          ! Keep the raw component invisible to the real inverse FFT.
++          f(i,k,j,1) = attenuation*(u(i,k,j,ilnD) - rn*f(i,k,j,1))
++          g(i,k,j,1) = attenuation*rn*g(i,k,j,1)
++        enddo
++      enddo
++    enddo
++    !$omp end parallel do
++    if(proc0) call put_time_stamp(timer_fft)
++    call p3dfft_btran_c2r(g(:,:,:,1), g_r(:,:,:,1), 'tff')
++    if(proc0) call put_time_stamp(timer_fft)
++    nfail = count(is_nonfinite(g_r(:,:,:,1)) .or. g_r(:,:,:,1) <= 0.d0)
++    call sum_allreduce(nfail)
++    if(nfail > 0) then
++      if(proc0) write(*, '(a,i0,a,i0)') 'strang_D: nonpositive/nonfinite D in half ', half, ', points=', nfail
++      call abort_run('strang_D: invalid exact density half step')
++    endif
++    g_r(:,:,:,1) = log(g_r(:,:,:,1))
++    if(proc0) call put_time_stamp(timer_fft)
++    call p3dfft_ftran_r2c(g_r(:,:,:,1), g(:,:,:,1), 'fft')
++    if(proc0) call put_time_stamp(timer_fft)
++    u(:,:,:,ilnD) = f(:,:,:,1) + rn*g(:,:,:,1)
++  end subroutine density_half_step
+ 
+ 
+ !-----------------------------------------------!
+@@ -1512,16 +1615,27 @@
+     implicit none
+     real(r8), intent(in) :: mon_next(nmon)
+     real(r8) :: dMa, dEa, dPa(3), row(29)
++    real(r8) :: mass_start, mass_end, energy_start, energy_end
+     integer :: nwrite
+ 
+     if(proc0) then
+-      dMa = (mon_next(imon_M) - mon_n(imon_M))/dt_bgt
+-      dEa = (mon_next(imon_E) - mon_n(imon_E))/dt_bgt
++      mass_start = mon_n(imon_M)
++      mass_end = mon_next(imon_M)
++      energy_start = mon_n(imon_E)
++      energy_end = mon_next(imon_E)
++      if(density_strang_active) then
++        mass_start = strang_mon(imon_M,1)
++        mass_end = strang_mon(imon_M,2)
++        energy_start = strang_mon(imon_E,1)
++        energy_end = strang_mon(imon_E,2)
++      endif
++      dMa = (mass_end - mass_start)/dt_bgt
++      dEa = (energy_end - energy_start)/dt_bgt
+       dPa = (mon_next(imon_px:imon_pz) - mon_n(imon_px:imon_pz))/dt_bgt
+       if(density_split_mode) then
+         row(1:20) = (/t_bgt, dt_bgt, dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+             dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+-            dPa, bgt(6:8), mon_n(imon_E), mon_next(imon_E)/)
++            dPa, bgt(6:8), energy_start, energy_end/)
+         nwrite = 20
+         if(reg_on) then
+           row(nwrite+1:nwrite+2) = bgt(9:10)
+@@ -1538,22 +1652,22 @@
+         write (unit=budget_unit, fmt="(100es26.17e3)") t_bgt, dt_bgt, &
+               dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+               dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+-              dPa, bgt(6:8), mon_n(imon_E), mon_next(imon_E), bgt(9:15)
++              dPa, bgt(6:8), energy_start, energy_end, bgt(9:15)
+       elseif(driven) then
+         write (unit=budget_unit, fmt="(100es26.17e3)") t_bgt, dt_bgt, &
+               dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+               dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+-              dPa, bgt(6:8), mon_n(imon_E), mon_next(imon_E), bgt(11:15)
++              dPa, bgt(6:8), energy_start, energy_end, bgt(11:15)
+       elseif(reg_on) then
+         write (unit=budget_unit, fmt="(100es26.17e3)") t_bgt, dt_bgt, &
+               dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+               dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+-              dPa, bgt(6:8), mon_n(imon_E), mon_next(imon_E), bgt(9:10)
++              dPa, bgt(6:8), energy_start, energy_end, bgt(9:10)
+       else
+         write (unit=budget_unit, fmt="(100es26.17e3)") t_bgt, dt_bgt, &
+               dMa, bgt(1), bgt(2), dMa - bgt(1) - bgt(2), &
+               dEa, bgt(3), bgt(4), bgt(3) - bgt(4), bgt(5), dEa - bgt(3) - bgt(5), &
+-              dPa, bgt(6:8), mon_n(imon_E), mon_next(imon_E)
++              dPa, bgt(6:8), energy_start, energy_end
+       endif
+       call flush(budget_unit)
+     endif
